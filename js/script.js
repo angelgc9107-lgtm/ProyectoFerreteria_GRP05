@@ -7,7 +7,6 @@ import { FormateadorMoneda } from "./services/FormateadorMoneda.js";
 import { validarCambioCantidad } from "./services/ValidacionCarrito.js";
 import { confirmarPedidoConNumeracion, ErrorPersistenciaPedido } from "./services/ConfirmadorPedidos.js";
 import { ServicioOfertas } from "./services/ServicioOfertas.js";
-import { IMAGENES_CATALOGO } from "./data/imagenesCatalogo.js";
 import { ServicioCategorias } from "./services/ServicioCategorias.js";
 import { ServicioOpcionesPago } from "./services/ServicioOpcionesPago.js";
 import { validarCampoPedido } from "./services/ValidacionPedido.js";
@@ -184,8 +183,7 @@ function renderizarCatalogo(productos) {
         articulo.dataset.productCode = producto.codigo;
 
         // Imagen del producto
-        const rutaImagen =
-            oferta?.imagen ?? IMAGENES_CATALOGO[producto.codigo];
+        const rutaImagen = producto.imagen;
 
         if (rutaImagen) {
             const imagen = document.createElement("img");
@@ -755,9 +753,12 @@ function renderizarOfertas() {
         articulo.className = "h-100";
         articulo.dataset.productCode = oferta.codigo;
 
-        const imagen = document.createElement("img");
-        imagen.src = oferta.imagen;
-        imagen.alt = oferta.nombre;
+        if (oferta.imagen) {
+            const imagen = document.createElement("img");
+            imagen.src = oferta.imagen;
+            imagen.alt = oferta.nombre;
+            articulo.append(imagen);
+        }
 
         const titulo = document.createElement("h2");
         titulo.textContent = oferta.nombre;
@@ -789,7 +790,6 @@ function renderizarOfertas() {
         boton.textContent = "Comprar";
 
         articulo.append(
-            imagen,
             titulo,
             descripcion,
             precios,
@@ -805,12 +805,10 @@ function renderizarOfertas() {
 
 
 /**
- * Calcula las ofertas del catálogo recién cargado, de forma independiente.
- * `ServicioOfertas` exige que estén sus tres productos promocionados con un
- * precio válido; con un catálogo parcial (por ejemplo, un registro descartado)
- * lanza una excepción. En ese caso las ofertas se omiten (queda la lista vacía:
- * sin tarjetas de oferta ni precio anterior), el detalle va a `console.error`
- * y el catálogo principal se muestra igual.
+ * Obtiene las ofertas vigentes del catálogo recién cargado.
+ * El servicio evalúa cada producto de manera independiente.
+ * Ante un error inesperado, se omiten las ofertas sin impedir
+ * el renderizado del catálogo principal.
  * @returns {void}
  */
 function actualizarOfertasVigentes() {
