@@ -1,6 +1,21 @@
 # Testing Doc — Actividad Obligatoria N°2, Primer Parcial y Segundo Parcial
 
-Índice central de test cases y resumen de issues. Los test cases 1 a 10 se ejecutaron con **Playwright MCP** (vía Claude Code — ver nota en spec-qa.md sobre el cambio de herramienta) y corresponden a la Actividad Obligatoria N°2 y al Primer Parcial. TC-11, TC-12 y TC-13 corresponden al Segundo Parcial y se ejecutaron manualmente con Lighthouse.
+Índice central de test cases y resumen de issues. Los test cases 1 a 10
+se ejecutaron con **Playwright MCP** (vía Claude Code — ver nota en
+spec-qa.md sobre el cambio de herramienta) y corresponden a la
+Actividad Obligatoria N°2 y al Primer Parcial.
+
+Los test cases 11 a 15 corresponden al Segundo Parcial.
+TC-11, TC-12 y TC-13 documentan las auditorías Lighthouse
+Baseline, Post Fetch y Post Library, respectivamente.
+
+TC-14 documenta las auditorías Lighthouse posteriores a las
+correcciones de rendimiento y estabilidad visual, mientras que
+TC-15 documenta las pruebas de regresión realizadas mediante
+Jasmine y Playwright.
+
+TC-14 y TC-15 constituyen verificaciones adicionales y no
+reemplazan las auditorías originales TC-11, TC-12 y TC-13.
 
 ## Índice de Test Cases
 
@@ -19,6 +34,8 @@
 | 11 | [test-case-11-lighthouse-baseline.md](test-case-11-lighthouse-baseline.md) | Baseline Lighthouse Desktop / Navigation sobre `develop` | Chrome DevTools Lighthouse 13.5.0 |
 | 12 | [test-case-12-lighthouse-post-fetch.md](test-case-12-lighthouse-post-fetch.md) | Lighthouse Post Fetch, comparación con TC-11 | Chrome DevTools Lighthouse 13.5.0 |
 | 13 | [test-case-13-lighthouse-post-library.md](test-case-13-lighthouse-post-library.md) | Lighthouse Post Library, comparación con TC-12 | Chrome DevTools Lighthouse 13.3.0 |
+| 14 | [test-case-14-lighthouse.md](test-case-14-lighthouse.md) | Lighthouse posterior a las correcciones de rendimiento y CLS, comparación con TC-11, TC-12 y TC-13 | Chrome DevTools Lighthouse |
+| 15 | [test-case-15-lighthouse.md](test-case-15-lighthouse.md) | Pruebas de regresión funcional, carga asíncrona, reintentos HTTP y estabilidad visual | Jasmine + Playwright |
 
 ## Segundo Parcial — TC-11 Lighthouse Baseline
 
@@ -32,11 +49,14 @@ El commit de referencia del Baseline es
 Las Issues [#212](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/212),
 [#213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/213)
 y [#214](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/214)
-fueron creadas a partir del Baseline. La corrección y verificación final de
-#212 y #213 siguen pendientes; el seguimiento posterior de #214 se indica
-abajo. En TC-11, el Coordinador/DevOps indicó
-mantener RC03 abierto hasta que se subieran Fetch y SweetAlert2. RC03 continúa
-abierto; TC-12 y TC-13 se ejecutaron posteriormente.
+fueron creadas a partir del Baseline. Las tres Issues se encuentran
+cerradas, con sus correspondientes correcciones implementadas y validadas.
+El seguimiento de sus responsables, resultados y evidencias se documenta
+en los apartados posteriores.
+
+Durante TC-11, el Coordinador/DevOps indicó mantener RC03 abierto hasta
+la integración de Fetch y SweetAlert2. Posteriormente, se ejecutaron
+las auditorías TC-12 y TC-13.
 
 ## Segundo Parcial — TC-12 Lighthouse Post Fetch
 
@@ -71,21 +91,25 @@ el coordinador definió estos responsables:
 
 | Issue | Responsable | Estado |
 |---|---|---|
-| #212 | @alandox1 — Desarrollador JS Asíncrono | Abierta; corrección y verificación pendientes |
-| #213 | @LuchoBarrionuevo13 — Tester QA/JS | Abierta; corrección y verificación pendientes |
-| #214 | @Piastrellini — Desarrollador JS de Librerías Externas | Cerrada en GitHub; verificación preliminar realizada |
+| [#212](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/212) | @alandox1 — Desarrollador JS Asíncrono (iniciada). @Piastrellini — Desarrollador JS de Librerías Externas (finalizada). | Cerrada; corrección implementada y se completo la validación. |
+| [#213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/213) | @angelgc9107-lgtm — Coordinador/DevOps | Cerrada; corrección implementada y se completo la validación. |
+| [#214](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/214) | @Piastrellini — Desarrollador JS de Librerías Externas | Cerrada; corrección implementada y validada. |
 
 El [TC-12](./test-case-12-lighthouse-post-fetch.md) contiene análisis,
 recomendaciones, comparación y los borradores previos como referencia histórica.
 Las [14 capturas](./screenshots/tc-12/) se enlazan individualmente allí.
-Los responsables fueron comunicados por el coordinador; la consulta actual
-confirma además los Assignees formales @alandox1 en #212,
-@angelgc9107-lgtm en #213 y @Piastrellini en #214. El Assignee de #213
-difiere de @LuchoBarrionuevo13, responsable comunicado; coordinar su
-confirmación sin modificar la Issue. Queda pendiente la
-verificación final de #212 y #213. RC03 sigue abierto.
+El seguimiento de las Issues registra las siguientes contribuciones:
 
-### Seguimiento preliminar de #214
+- **#212:** corrección iniciada por @alandox1 (Desarrollador JS Asíncrono)
+  y finalizada por @Piastrellini (Desarrollador JS de Librerías Externas).
+- **#213:** corrección realizada por @angelgc9107-lgtm (Coordinador/DevOps).
+- **#214:** corrección realizada por @Piastrellini
+  (Desarrollador JS de Librerías Externas).
+
+Las tres Issues se encuentran cerradas, con sus correspondientes
+correcciones implementadas y validadas.
+
+### Seguimiento y resolución de #214
 
 La [PR #221](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/221)
 de Thiago fue [aprobada](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/221#pullrequestreview-6083871842)
@@ -100,11 +124,17 @@ después de activarlo. No se localizaron capturas específicas de esa medición;
 las capturas de #221 con Performance 91 son de otra medición, como se detalla
 en [TC-13](./test-case-13-lighthouse-post-library.md).
 
-GitHub confirma que #214 está **cerrada**, con cierre registrado el
-27/11/2026 a las 05:33:04 UTC por @angelgc9107-lgtm. La verificación
-informada es preliminar y **no corresponde al TC-13 oficial**, documentado
-por separado a continuación. Queda solicitar al coordinador la confirmación
-del cierre con la inspección de cookies pendiente.
+La Issue [#214](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/214)
+se encuentra **cerrada**, con cierre registrado el
+27/11/2026 a las 05:33:04 UTC por @angelgc9107-lgtm.
+
+La corrección fue implementada por @Piastrellini
+(Desarrollador JS de Librerías Externas) mediante la
+PR #221, integrada en `develop`.
+
+Los resultados de la verificación preliminar se conservan
+como evidencia histórica y no corresponden al TC-13 oficial,
+documentado por separado a continuación.
 
 ## Segundo Parcial — TC-13 Lighthouse Post Library
 
@@ -139,18 +169,132 @@ CLS 0.075 y recomienda evaluar la prioridad de la imagen LCP. Best Practices
 
 El [TC-13](./test-case-13-lighthouse-post-library.md) conserva el análisis,
 las **18 capturas** (12 de la segunda ejecución y 6 de la primera), las
-limitaciones y el seguimiento. Los resultados ya se publicaron en
+limitaciones y el seguimiento. Los resultados se publicaron en
 [#212](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/212#issuecomment-7211819949)
-y [#213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/213#issuecomment-7211904775);
-ambas permanecen abiertas y su verificación final sobre `develop` actualizado
-sigue pendiente. Referencias directas:
+y [#213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/213#issuecomment-7211904775).
+
+Ambas Issues se encuentran cerradas, con sus correspondientes
+correcciones implementadas y validadas.
+
+Referencias directas:
 [segunda ejecución](./screenshots/tc-13/01-lighthouse-scores-and-metrics.png),
 [CLS](./screenshots/tc-13/06-layout-shift-culprits.png) y
 [primera ejecución](./screenshots/tc-13/primera-ejecucion/01-lighthouse-scores.png).
+
 El SHA TC-13 fue corregido manualmente y los cuerpos de ambas Issues enlazan
 el commit correcto indicado arriba. Enumeran las capturas como rutas y nombres,
-no como enlaces directos; estos se conservan en la documentación. #214
-continúa cerrada y su verificación preliminar se mantiene separada.
+no como enlaces directos; estos se conservan en la documentación.
+
+La Issue #214 también se encuentra cerrada, con su corrección implementada
+y validada. Las verificaciones posteriores a las correcciones se mantienen
+separadas de las auditorías históricas TC-11, TC-12 y TC-13.
+
+## Segundo Parcial — TC-14 Lighthouse posterior a las correcciones
+
+El TC-14 documenta las auditorías realizadas el 27/11/2026
+después de las correcciones de rendimiento y estabilidad visual
+correspondientes a las Issues #212 y #213, mediante las PRs
+#224 y #223, respectivamente.
+
+La auditoría final se realizó sobre el commit
+[`d2ca89d`](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/commit/d2ca89d),
+que incorpora ambas correcciones, mediante Chrome DevTools
+Lighthouse en modo Navigation, perfil Desktop y ventana
+de incógnito maximizada.
+
+### Resultados de las auditorías finales
+
+| Categoría | Umbral mínimo | Corrida 1 | Corrida 2 | Corrida 3 | Estado |
+|---|---:|---:|---:|---:|---|
+| Performance | 95 | 100 | 100 | 100 | PASS |
+| Accessibility | 95 | 100 | 100 | 100 | PASS |
+| Best Practices | 95 | 100 | 100 | 100 | PASS |
+| SEO | 95 | 100 | 100 | 100 | PASS |
+
+### Comparación con las auditorías anteriores
+
+| Indicador | TC-11 | TC-12 | TC-13 segunda | TC-14 |
+|---|---:|---:|---:|---:|
+| Performance | 92 | 86 | 96 | 100 |
+| Accessibility | 100 | 100 | 100 | 100 |
+| Best Practices | 77 | 77 | 100 | 100 |
+| SEO | 100 | 100 | 100 | 100 |
+| FCP | 0.5 s | 0.5 s | 0.5 s | 0.5–0.6 s |
+| LCP | 1.1 s | 1.2 s | 1.2 s | 0.7 s |
+| TBT | 0 ms | 0 ms | 0 ms | 0 ms |
+| CLS | 0.148 | 0.230 | 0.075 | 0.000 |
+| Speed Index | 0.5 s | 0.5 s | 0.5 s | 0.5–0.6 s |
+
+Las tres auditorías Desktop alcanzaron los umbrales mínimos
+establecidos por el Coordinador/DevOps, obteniendo 100 puntos
+en las cuatro categorías evaluadas.
+
+Los resultados muestran una mejora del rendimiento y de la
+estabilidad visual respecto de las auditorías anteriores.
+Las diferencias entre entornos y condiciones de ejecución
+limitan la comparabilidad directa de las mediciones.
+
+Los resultados, condiciones de ejecución, limitaciones y
+evidencias se documentan en
+[TC-14](./test-case-14-lighthouse.md).
+
+Esta auditoría constituye una verificación adicional y no
+reemplaza los registros históricos TC-11, TC-12 y TC-13.
+
+**Resultado: PASS — Cumplimiento de los cuatro umbrales
+Lighthouse en las tres auditorías Desktop finales.**
+
+## Segundo Parcial — TC-15 Pruebas de regresión
+
+El TC-15 documenta las pruebas de regresión realizadas el
+27/11/2026 en el marco de la PR #224, correspondiente a la
+corrección de rendimiento de la Issue #212.
+
+Las pruebas se ejecutaron mediante Jasmine y Playwright,
+comparando `develop`, la rama de corrección y la versión
+combinada con los cambios de la PR #223.
+
+### Resultados de las pruebas de regresión
+
+| Prueba | develop | Rama de corrección | Versión combinada |
+|---|---|---|---|
+| Suite Jasmine | 501 specs, 1 fallo, 3 pendientes | 501 specs, 1 fallo, 3 pendientes | 501 specs, 1 fallo, 3 pendientes |
+| Escenarios de carga asíncrona | 34/35 | 34/35 | 34/35 |
+| Catálogo parcial | 12/12 | 12/12 | 12/12 |
+| Reintentos HTTP | PASS | PASS | PASS |
+
+Los fallos registrados durante las ejecuciones iniciales
+estuvieron relacionados con las limitaciones de acceso al
+CDN de SweetAlert2. Se reprodujeron tanto en `develop` como
+en las versiones que incorporaban las correcciones.
+
+### Verificación posterior con acceso al CDN
+
+La ejecución realizada posteriormente por @Piastrellini
+sobre el código del commit `ccd5026`, en un entorno con
+acceso a Internet, obtuvo los siguientes resultados:
+
+| Indicador | Resultado |
+|---|---:|
+| Specs ejecutadas | 501 |
+| Fallos | 0 |
+| Estado de la suite | PASS |
+
+La ejecución posterior permitió verificar que el fallo
+de SweetAlert2 registrado inicialmente no se reprodujo
+en un entorno con acceso al CDN.
+
+Las pruebas de estabilidad visual también permitieron
+evaluar el impacto de las correcciones sobre el CLS
+en las distintas resoluciones analizadas.
+
+Los commits evaluados, condiciones de ejecución,
+resultados, limitaciones y archivos de salida se
+documentan en [TC-15](./test-case-15-lighthouse.md).
+
+**Resultado:** no se detectaron nuevas regresiones
+en las comparaciones realizadas. La ejecución posterior
+de Jasmine obtuvo 501 specs y 0 failures.
 
 ## Segundo Parcial — Pruebas funcionales SweetAlert2
 
@@ -282,10 +426,24 @@ Hallazgos documentados en los test cases que no constituyen defectos funcionales
 
 ## Requisitos para QA
 
-- Configurar el token de GitHub en `.vscode/mcp.json` (variable `GITHUB_PERSONAL_ACCESS_TOKEN`)
-- Iniciar Playwright MCP desde el entorno local
-- Ejecutar la validación de los test cases mediante Playwright MCP (no vía `npm test`)
-- Revisar los resultados y capturas bajo `docs/04-testing/`
+- Configurar el token de GitHub en `.vscode/mcp.json`
+  (variable `GITHUB_PERSONAL_ACCESS_TOKEN`).
+- Iniciar Playwright MCP desde el entorno local cuando corresponda.
+- Ejecutar las pruebas funcionales y de regresión mediante
+  Jasmine y Playwright, según el alcance del test case.
+- Ejecutar las auditorías de rendimiento mediante Lighthouse
+  en Chrome DevTools o Lighthouse CLI.
+- Verificar los umbrales mínimos establecidos para las
+  auditorías Lighthouse del Segundo Parcial:
+  - Performance ≥95.
+  - Accessibility ≥95.
+  - Best Practices ≥95.
+  - SEO ≥95.
+- Registrar las condiciones de ejecución, los commits evaluados,
+  los resultados y las limitaciones de las pruebas.
+- Revisar las capturas y archivos de salida bajo `docs/04-testing/`.
+- Mantener actualizados los test cases, las evidencias y
+  el seguimiento de las Issues.
 
 
 ## Resolución de Issue #213 — Desplazamientos visuales durante la carga (CLS)
@@ -580,9 +738,40 @@ El estado PASS corresponde exclusivamente a la verificación de CLS y no implica
 
 Las auditorías definitivas se realizaron localmente mediante Lighthouse CLI sobre el código que incorpora las tres alturas mínimas.
 
-Las condiciones efectivas de cada ejecución deberán quedar respaldadas mediante las capturas de los informes correspondientes.
+Las condiciones de ejecución y los resultados obtenidos se
+documentan en los informes definitivos de Lighthouse CLI
+y en las capturas correspondientes:
 
-**Commit definitivo:** pendiente de registrar una vez commiteada la corrección de Tablet.
+- [Informe definitivo Desktop](./screenshots/Issue-213/lighthouse-desktop-definitivo.html).
+- [Informe definitivo Tablet](./screenshots/Issue-213/lighthouse-tablet-definitivo.html).
+- [Informe definitivo Mobile](./screenshots/Issue-213/lighthouse-mobile-definitivo.html).
+
+Las evidencias complementarias se encuentran detalladas
+en el apartado [Evidencias](#10-evidencias).
+
+Las auditorías posteriores a las correcciones de rendimiento
+y estabilidad visual se documentan en
+[TC-14](./test-case-14-lighthouse.md) y las pruebas de
+regresión correspondientes en
+[TC-15](./test-case-15-lighthouse.md).
+
+**Trazabilidad de commits de la corrección:**
+
+| Commit | Descripción |
+|---|---|
+| [7ff4f86](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/commit/7ff4f86) | Corrección inicial de CLS en Desktop y Mobile. |
+| [7de3bcb](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/commit/7de3bcb) | Corrección de CLS en Tablet, pruebas de regresión y actualización de evidencias. |
+| [7cb1bec](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/commit/7cb1bec) | Corrección de la estructura de las media queries y restauración de estilos responsive. |
+| [b8ff23a](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/commit/b8ff23a) | Ajustes finales en componentes, estilos responsive y comentarios. |
+
+**Commit final de la rama de corrección:** 
+[b8ff23a9d22233bb638493a247ea90983f5e3110](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/commit/b8ff23a9d22233bb638493a247ea90983f5e3110).
+
+Los ajustes posteriores conservaron las alturas mínimas de
+308 px, 615 px y 915 px establecidas para Desktop, Tablet
+y Mobile, respectivamente.
+
+**PR de integración:** [#223](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/223).
 
 ### 8. Comparación con las auditorías históricas
 
@@ -637,7 +826,36 @@ Las evidencias recopiladas comprenden:
 - Resultados de la auditoría preliminar de Tablet.
 - Mediciones y verificaciones visuales en diferentes resoluciones responsive.
 
-Se deberán incorporar los enlaces individuales a las capturas de las auditorías definitivas de Desktop, Tablet y Mobile, sus condiciones de ejecución y las verificaciones visuales finales.
+#### Informes definitivos de Lighthouse CLI
+
+| Dispositivo | Informe completo |
+|---|---|
+| Desktop | [Informe definitivo](./screenshots/Issue-213/lighthouse-desktop-definitivo.html) |
+| Tablet | [Informe definitivo](./screenshots/Issue-213/lighthouse-tablet-definitivo.html) |
+| Mobile | [Informe definitivo](./screenshots/Issue-213/lighthouse-mobile-definitivo.html) |
+
+#### Capturas comparativas de las auditorías
+
+| Dispositivo | Evidencias antes de la corrección | Evidencias después de la corrección |
+|---|---|---|
+| Desktop | [Puntajes](./screenshots/Issue-213/Performance-sin-correccion-score.png) · [Métricas](./screenshots/Issue-213/Performance-sin-correccion-metrics.png) | [Puntajes](./screenshots/Issue-213/Performance-correccion-score.png) · [Métricas](./screenshots/Issue-213/Performance-correccion-metrics.png) |
+| Tablet | [Puntajes](./screenshots/Issue-213/Performance-tablet-sin-correccion-score.png) · [Métricas](./screenshots/Issue-213/Performance-tablet-sin-correccion-metrics.png) | [Puntajes](./screenshots/Issue-213/Performance-tablet-correccion-score.png) · [Métricas](./screenshots/Issue-213/Performance-tablet-correccion-metrics.png) |
+| Mobile | [Puntajes](./screenshots/Issue-213/Performance-movile-sin-correccion-score.png) · [Métricas](./screenshots/Issue-213/Performance-mobile-sin-correccion-metrics.png) | [Puntajes](./screenshots/Issue-213/Performance-mobile-correccion-score.png) · [Métricas](./screenshots/Issue-213/Performance-mobile-correccion-metrics.png) |
+
+#### Evidencias de desplazamientos visuales
+
+- [Desktop — Layout shift culprits](./screenshots/Issue-213/Performance-sin-correccion-laysout-shift-culprits.png).
+- [Tablet — Layout shift culprits](./screenshots/Issue-213/Performance-tablet-sin-correccion-laysout-shift-culprits.png).
+- [Mobile — Layout shift culprits](./screenshots/Issue-213/Performance-mobile-sin-correccion-laysout-shift-culprits.png).
+
+#### Evidencias complementarias de Tablet
+
+- [Comando utilizado en Lighthouse CLI](./screenshots/Issue-213/tablet-comando-lighthouse.png..png).
+- [Condiciones de ejecución](./screenshots/Issue-213/tablet-condiciones-ejecucion.png).
+
+Los informes definitivos y las capturas comparativas se
+conservan como evidencias de las pruebas realizadas para
+la resolución de la Issue #213.
 
 
 ### Conclusión
@@ -650,4 +868,10 @@ Las pruebas de regresión confirmaron que la incorporación de la nueva media qu
 
 Las optimizaciones adicionales de Performance corresponden a la Issue #212 y quedan fuera del alcance de esta corrección.
 
-**Estado:** Corrección implementada y validada localmente mediante Lighthouse CLI en Desktop, Tablet y Mobile. Pendiente de completar la trazabilidad documental, integración de la PR y cierre de la Issue #213.
+**Estado:** Issue cerrada. Corrección implementada por @angelgc9107-lgtm (Coordinador/DevOps) y validada mediante Lighthouse CLI en Desktop, Tablet y Mobile, obteniendo un CLS de 0.000 en las tres modalidades evaluadas.
+
+**Trazabilidad:**
+
+- Issue: [#213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/213).
+- PR de corrección: [#223](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/223).
+- Evidencias: [Capturas de la Issue #213](./screenshots/Issue-213/).
