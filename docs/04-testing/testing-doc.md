@@ -32,11 +32,14 @@ El commit de referencia del Baseline es
 Las Issues [#212](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/212),
 [#213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/213)
 y [#214](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/214)
-fueron creadas a partir del Baseline. La corrección y verificación final de
-#212 y #213 siguen pendientes; el seguimiento posterior de #214 se indica
-abajo. En TC-11, el Coordinador/DevOps indicó
-mantener RC03 abierto hasta que se subieran Fetch y SweetAlert2. RC03 continúa
-abierto; TC-12 y TC-13 se ejecutaron posteriormente.
+fueron creadas a partir del Baseline. Las tres Issues se encuentran
+cerradas, con sus correspondientes correcciones implementadas y validadas.
+El seguimiento de sus responsables, resultados y evidencias se documenta
+en los apartados posteriores.
+
+Durante TC-11, el Coordinador/DevOps indicó mantener RC03 abierto hasta
+la integración de Fetch y SweetAlert2. Posteriormente, se ejecutaron
+las auditorías TC-12 y TC-13.
 
 ## Segundo Parcial — TC-12 Lighthouse Post Fetch
 
@@ -71,21 +74,25 @@ el coordinador definió estos responsables:
 
 | Issue | Responsable | Estado |
 |---|---|---|
-| #212 | @alandox1 — Desarrollador JS Asíncrono | Abierta; corrección y verificación pendientes |
-| #213 | @LuchoBarrionuevo13 — Tester QA/JS | Abierta; corrección y verificación pendientes |
-| #214 | @Piastrellini — Desarrollador JS de Librerías Externas | Cerrada en GitHub; verificación preliminar realizada |
+| [#212](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/212) | @alandox1 — Desarrollador JS Asíncrono (iniciada). @Piastrellini — Desarrollador JS de Librerías Externas (finalizada). | Cerrada; corrección implementada y se completo la validación. |
+| [#213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/213) | @angelgc9107-lgtm — Coordinador/DevOps | Cerrada; corrección implementada y se completo la validación. |
+| [#214](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/214) | @Piastrellini — Desarrollador JS de Librerías Externas | Cerrada; corrección implementada y validada. |
 
 El [TC-12](./test-case-12-lighthouse-post-fetch.md) contiene análisis,
 recomendaciones, comparación y los borradores previos como referencia histórica.
 Las [14 capturas](./screenshots/tc-12/) se enlazan individualmente allí.
-Los responsables fueron comunicados por el coordinador; la consulta actual
-confirma además los Assignees formales @alandox1 en #212,
-@angelgc9107-lgtm en #213 y @Piastrellini en #214. El Assignee de #213
-difiere de @LuchoBarrionuevo13, responsable comunicado; coordinar su
-confirmación sin modificar la Issue. Queda pendiente la
-verificación final de #212 y #213. RC03 sigue abierto.
+El seguimiento de las Issues registra las siguientes contribuciones:
 
-### Seguimiento preliminar de #214
+- **#212:** corrección iniciada por @alandox1 (Desarrollador JS Asíncrono)
+  y finalizada por @Piastrellini (Desarrollador JS de Librerías Externas).
+- **#213:** corrección realizada por @angelgc9107-lgtm (Coordinador/DevOps).
+- **#214:** corrección realizada por @Piastrellini
+  (Desarrollador JS de Librerías Externas).
+
+Las tres Issues se encuentran cerradas, con sus correspondientes
+correcciones implementadas y validadas.
+
+### Seguimiento y resolución de #214
 
 La [PR #221](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/221)
 de Thiago fue [aprobada](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/221#pullrequestreview-6083871842)
@@ -100,11 +107,17 @@ después de activarlo. No se localizaron capturas específicas de esa medición;
 las capturas de #221 con Performance 91 son de otra medición, como se detalla
 en [TC-13](./test-case-13-lighthouse-post-library.md).
 
-GitHub confirma que #214 está **cerrada**, con cierre registrado el
-27/11/2026 a las 05:33:04 UTC por @angelgc9107-lgtm. La verificación
-informada es preliminar y **no corresponde al TC-13 oficial**, documentado
-por separado a continuación. Queda solicitar al coordinador la confirmación
-del cierre con la inspección de cookies pendiente.
+La Issue [#214](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/214)
+se encuentra **cerrada**, con cierre registrado el
+27/11/2026 a las 05:33:04 UTC por @angelgc9107-lgtm.
+
+La corrección fue implementada por @Piastrellini
+(Desarrollador JS de Librerías Externas) mediante la
+PR #221, integrada en `develop`.
+
+Los resultados de la verificación preliminar se conservan
+como evidencia histórica y no corresponden al TC-13 oficial,
+documentado por separado a continuación.
 
 ## Segundo Parcial — TC-13 Lighthouse Post Library
 
@@ -139,18 +152,25 @@ CLS 0.075 y recomienda evaluar la prioridad de la imagen LCP. Best Practices
 
 El [TC-13](./test-case-13-lighthouse-post-library.md) conserva el análisis,
 las **18 capturas** (12 de la segunda ejecución y 6 de la primera), las
-limitaciones y el seguimiento. Los resultados ya se publicaron en
+limitaciones y el seguimiento. Los resultados se publicaron en
 [#212](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/212#issuecomment-7211819949)
-y [#213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/213#issuecomment-7211904775);
-ambas permanecen abiertas y su verificación final sobre `develop` actualizado
-sigue pendiente. Referencias directas:
+y [#213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/213#issuecomment-7211904775).
+
+Ambas Issues se encuentran cerradas, con sus correspondientes
+correcciones implementadas y validadas.
+
+Referencias directas:
 [segunda ejecución](./screenshots/tc-13/01-lighthouse-scores-and-metrics.png),
 [CLS](./screenshots/tc-13/06-layout-shift-culprits.png) y
 [primera ejecución](./screenshots/tc-13/primera-ejecucion/01-lighthouse-scores.png).
+
 El SHA TC-13 fue corregido manualmente y los cuerpos de ambas Issues enlazan
 el commit correcto indicado arriba. Enumeran las capturas como rutas y nombres,
-no como enlaces directos; estos se conservan en la documentación. #214
-continúa cerrada y su verificación preliminar se mantiene separada.
+no como enlaces directos; estos se conservan en la documentación.
+
+La Issue #214 también se encuentra cerrada, con su corrección implementada
+y validada. Las verificaciones posteriores a las correcciones se mantienen
+separadas de las auditorías históricas TC-11, TC-12 y TC-13.
 
 ## Segundo Parcial — Pruebas funcionales SweetAlert2
 
@@ -582,7 +602,23 @@ Las auditorías definitivas se realizaron localmente mediante Lighthouse CLI sob
 
 Las condiciones efectivas de cada ejecución deberán quedar respaldadas mediante las capturas de los informes correspondientes.
 
-**Commit definitivo:** pendiente de registrar una vez commiteada la corrección de Tablet.
+**Trazabilidad de commits de la corrección:**
+
+| Commit | Descripción |
+|---|---|
+| [7ff4f86](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/commit/7ff4f86) | Corrección inicial de CLS en Desktop y Mobile. |
+| [7de3bcb](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/commit/7de3bcb) | Corrección de CLS en Tablet, pruebas de regresión y actualización de evidencias. |
+| [7cb1bec](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/commit/7cb1bec) | Corrección de la estructura de las media queries y restauración de estilos responsive. |
+| [b8ff23a](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/commit/b8ff23a) | Ajustes finales en componentes, estilos responsive y comentarios. |
+
+**Commit final de la rama de corrección:** 
+[b8ff23a9d22233bb638493a247ea90983f5e3110](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/commit/b8ff23a9d22233bb638493a247ea90983f5e3110).
+
+Los ajustes posteriores conservaron las alturas mínimas de
+308 px, 615 px y 915 px establecidas para Desktop, Tablet
+y Mobile, respectivamente.
+
+**PR de integración:** [#223](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/223).
 
 ### 8. Comparación con las auditorías históricas
 
@@ -637,7 +673,36 @@ Las evidencias recopiladas comprenden:
 - Resultados de la auditoría preliminar de Tablet.
 - Mediciones y verificaciones visuales en diferentes resoluciones responsive.
 
-Se deberán incorporar los enlaces individuales a las capturas de las auditorías definitivas de Desktop, Tablet y Mobile, sus condiciones de ejecución y las verificaciones visuales finales.
+#### Informes definitivos de Lighthouse CLI
+
+| Dispositivo | Informe completo |
+|---|---|
+| Desktop | [Informe definitivo](./screenshots/Issue-213/lighthouse-desktop-definitivo.html) |
+| Tablet | [Informe definitivo](./screenshots/Issue-213/lighthouse-tablet-definitivo.html) |
+| Mobile | [Informe definitivo](./screenshots/Issue-213/lighthouse-mobile-definitivo.html) |
+
+#### Capturas comparativas de las auditorías
+
+| Dispositivo | Evidencias antes de la corrección | Evidencias después de la corrección |
+|---|---|---|
+| Desktop | [Puntajes](./screenshots/Issue-213/Performance-sin-correccion-score.png) · [Métricas](./screenshots/Issue-213/Performance-sin-correccion-metrics.png) | [Puntajes](./screenshots/Issue-213/Performance-correccion-score.png) · [Métricas](./screenshots/Issue-213/Performance-correccion-metrics.png) |
+| Tablet | [Puntajes](./screenshots/Issue-213/Performance-tablet-sin-correccion-score.png) · [Métricas](./screenshots/Issue-213/Performance-tablet-sin-correccion-metrics.png) | [Puntajes](./screenshots/Issue-213/Performance-tablet-correccion-score.png) · [Métricas](./screenshots/Issue-213/Performance-tablet-correccion-metrics.png) |
+| Mobile | [Puntajes](./screenshots/Issue-213/Performance-movile-sin-correccion-score.png) · [Métricas](./screenshots/Issue-213/Performance-mobile-sin-correccion-metrics.png) | [Puntajes](./screenshots/Issue-213/Performance-mobile-correccion-score.png) · [Métricas](./screenshots/Issue-213/Performance-mobile-correccion-metrics.png) |
+
+#### Evidencias de desplazamientos visuales
+
+- [Desktop — Layout shift culprits](./screenshots/Issue-213/Performance-sin-correccion-laysout-shift-culprits.png).
+- [Tablet — Layout shift culprits](./screenshots/Issue-213/Performance-tablet-sin-correccion-laysout-shift-culprits.png).
+- [Mobile — Layout shift culprits](./screenshots/Issue-213/Performance-mobile-sin-correccion-laysout-shift-culprits.png).
+
+#### Evidencias complementarias de Tablet
+
+- [Comando utilizado en Lighthouse CLI](./screenshots/Issue-213/tablet-comando-lighthouse.png..png).
+- [Condiciones de ejecución](./screenshots/Issue-213/tablet-condiciones-ejecucion.png).
+
+Los informes definitivos y las capturas comparativas se
+conservan como evidencias de las pruebas realizadas para
+la resolución de la Issue #213.
 
 
 ### Conclusión
@@ -650,4 +715,10 @@ Las pruebas de regresión confirmaron que la incorporación de la nueva media qu
 
 Las optimizaciones adicionales de Performance corresponden a la Issue #212 y quedan fuera del alcance de esta corrección.
 
-**Estado:** Corrección implementada y validada localmente mediante Lighthouse CLI en Desktop, Tablet y Mobile. Pendiente de completar la trazabilidad documental, integración de la PR y cierre de la Issue #213.
+**Estado:** Issue cerrada. Corrección implementada por @angelgc9107-lgtm (Coordinador/DevOps) y validada mediante Lighthouse CLI en Desktop, Tablet y Mobile, obteniendo un CLS de 0.000 en las tres modalidades evaluadas.
+
+**Trazabilidad:**
+
+- Issue: [#213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/213).
+- PR de corrección: [#223](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/223).
+- Evidencias: [Capturas de la Issue #213](./screenshots/Issue-213/).
