@@ -80,18 +80,179 @@ describe("Producto", function () {
         expect(producto.coincide()).toBeTrue();
     });
 
-    it("serializa y restaura una copia validada", function () {
+    it("RC1 - serializa y restaura una copia validada", function () {
+
         const original = crearProducto();
         const datos = original.toJSON();
         const restaurado = Producto.fromJSON(datos);
+
         expect(datos).toEqual({
-            codigo: "TAL-01", nombre: "Taladro Eléctrico",
+            codigo: "TAL-01",
+            nombre: "Taladro Eléctrico",
             categoria: "Herramientas eléctricas",
-            descripcion: "Taladro percutor para hormigón", precio: 100.15
+            descripcion: "Taladro percutor para hormigón",
+            precio: 100.15,
+            precioAnterior: null,
+            imagen: null
         });
+
         expect(restaurado.toJSON()).toEqual(original.toJSON());
-        expect(() => Producto.fromJSON({ ...datos, precio: -1 })).toThrowError(RangeError);
+
+        expect(() => Producto.fromJSON({ ...datos, precio: -1 }))
+            .toThrowError(RangeError);
     });
+
+    it("RC1 - Producto recibe y expone el precio anterior y la imagen mediante getters", function () {
+
+        const producto = crearProducto({
+            precio: 100.15,
+            precioAnterior: 150,
+            imagen: " assets/images/atornillador.png "
+        });
+
+        expect(producto.precio).toBe(100.15);
+        expect(producto.precioAnterior).toBe(150);
+        expect(producto.imagen).toBe("assets/images/atornillador.png");
+    });
+
+    it("RC1 - inicializa los atributos opcionales del producto en null", function () {
+
+        const casos = [
+            {},
+            { precioAnterior: undefined, imagen: undefined },
+            { precioAnterior: null, imagen: null }
+        ];
+
+        for (const datos of casos) {
+
+            const producto = crearProducto(datos);
+
+            expect(producto.precioAnterior).toBeNull();
+            expect(producto.imagen).toBeNull();
+        }
+    });
+
+    it("RC1 - rechaza precios anteriores que no son numéricos", function () {
+
+        for (const precioAnterior of ["150", true, {}, []]) {
+
+            expect(() => crearProducto({ precioAnterior }))
+                .toThrowError(TypeError);
+        }
+    });
+
+    it("RC1 - rechaza precios anteriores negativos o no finitos", function () {
+
+        for (const precioAnterior of [-1, NaN, Infinity, -Infinity]) {
+
+            expect(() => crearProducto({ precioAnterior }))
+                .toThrowError(RangeError);
+        }
+    });
+
+    it("RC1 - acepta precios anteriores finitos y no negativos", function () {
+
+        for (const precioAnterior of [0, 50, 100.15, 150.50]) {
+
+            const producto = crearProducto({ precioAnterior });
+
+            expect(producto.precioAnterior).toBe(precioAnterior);
+        }
+    });
+
+    it("RC1 - rechaza imágenes que no son cadenas de texto", function () {
+
+        for (const imagen of [123, true, {}, []]) {
+
+            expect(() => crearProducto({ imagen }))
+                .toThrow();
+        }
+    });
+
+    it("RC1 - rechaza rutas de imágenes inválidas", function () {
+
+        const rutasInvalidas = [
+            "",
+            "   ",
+            "imagen.png",
+            "assets/images/../imagen.png",
+            "assets/images/imagen.exe",
+            "assets/images/imagen.svg",
+            "https://ejemplo.com/imagen.png",
+            "javascript:alert(1)"
+        ];
+
+        for (const imagen of rutasInvalidas) {
+
+            expect(() => crearProducto({ imagen }))
+                .toThrow();
+        }
+    });
+
+    it("RC1 - acepta rutas locales con extensiones de imágenes permitidas", function () {
+
+        const extensiones = [
+            "png", "jpg", "jpeg", "webp", "gif", "avif"
+        ];
+
+        for (const extension of extensiones) {
+
+            const imagen = `assets/images/producto-prueba.${extension}`;
+
+            const producto = crearProducto({ imagen });
+
+            expect(producto.imagen).toBe(imagen);
+        }
+    });
+
+    it("RC1 - conserva el precio anterior y la imagen al serializar y restaurar", function () {
+
+        const original = crearProducto({
+            precioAnterior: 150,
+            imagen: "assets/images/atornillador.png"
+        });
+
+        const datos = original.toJSON();
+
+        expect(datos.precioAnterior).toBe(150);
+        expect(datos.imagen).toBe("assets/images/atornillador.png");
+
+        const restaurado = Producto.fromJSON(
+            JSON.parse(JSON.stringify(datos))
+        );
+
+        expect(restaurado instanceof Producto).toBeTrue();
+        expect(restaurado.precioAnterior).toBe(150);
+        expect(restaurado.imagen).toBe("assets/images/atornillador.png");
+
+        expect(restaurado.toJSON()).toEqual(datos);
+        expect(restaurado).not.toBe(original);
+    });
+
+    it("RC1 - restaura productos serializados antes de incorporar los nuevos atributos", function () {
+
+        const datosAnteriores = {
+            codigo: "TAL-01",
+            nombre: "Taladro Eléctrico",
+            categoria: "Herramientas eléctricas",
+            descripcion: "Taladro percutor para hormigón",
+            precio: 100.15
+        };
+
+        const producto = Producto.fromJSON(datosAnteriores);
+
+        expect(producto instanceof Producto).toBeTrue();
+
+        expect(producto.precioAnterior).toBeNull();
+        expect(producto.imagen).toBeNull();
+
+        expect(producto.toJSON()).toEqual({
+            ...datosAnteriores,
+            precioAnterior: null,
+            imagen: null
+        });
+    });
+
 });
 
 describe("Catalogo", function () {
@@ -151,6 +312,44 @@ describe("Catalogo", function () {
         })).toThrowError(RangeError);
         expect(() => Catalogo.fromJSON({})).toThrowError(TypeError);
     });
+
+    it("RC1 - conserva todos los atributos de los productos al serializar y restaurar el catálogo", function () {
+
+        const catalogo = new Catalogo([
+            crearProducto({
+                codigo: "TAL-01",
+                precioAnterior: 150,
+                imagen: "assets/images/atornillador.png"
+            }),
+            crearProducto({
+                codigo: "MAR-02",
+                precioAnterior: null,
+                imagen: null
+            })
+        ]);
+
+        const datos = catalogo.toJSON();
+
+        const restaurado = Catalogo.fromJSON(
+            JSON.parse(JSON.stringify(datos))
+        );
+
+        expect(restaurado instanceof Catalogo).toBeTrue();
+        expect(restaurado.obtenerProductos().length).toBe(2);
+
+        const taladro = restaurado.obtenerPorCodigo("TAL-01");
+        const martillo = restaurado.obtenerPorCodigo("MAR-02");
+
+        expect(taladro.precioAnterior).toBe(150);
+        expect(taladro.imagen).toBe("assets/images/atornillador.png");
+
+        expect(martillo.precioAnterior).toBeNull();
+        expect(martillo.imagen).toBeNull();
+
+        expect(restaurado.toJSON()).toEqual(datos);
+        expect(restaurado).not.toBe(catalogo);
+    });
+
 });
 
 describe("Carrito", function () {
