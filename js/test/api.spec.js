@@ -288,33 +288,59 @@ describe("apiService.obtenerCatalogoRemoto y cargarCatalogo", function () {
         expect(error.tipo).toBe("formato");
     });
 
-    it("carga y procesa los registros válidos, resume el catálogo y guarda la caché", async function () {
+    it("RC1 - carga los registros válidos y conserva todos sus atributos en la caché", async function () {
+
+        const productoValido = registro({
+            precioAnterior: 150,
+            imagen: "assets/images/atornillador.png"
+        });
+
         const datos = {
             productos: [
-                registro(),
+                productoValido,
                 registro({ codigo: "MAL", precio: -1 })
             ]
         };
-        const fetchFn = jasmine.createSpy("fetchFn").and.resolveTo(respuesta(datos));
 
-        const resultado = await cargarCatalogo({ fetchFn, reintentos: 0 });
+        const fetchFn = jasmine.createSpy("fetchFn")
+            .and.resolveTo(respuesta(datos));
+
+        const resultado = await cargarCatalogo({
+            fetchFn,
+            reintentos: 0
+        });
 
         expect(resultado.origen).toBe("red");
         expect(resultado.error).toBeNull();
         expect(resultado.catalogo).toEqual(jasmine.any(Catalogo));
-        expect(resultado.catalogo.obtenerProductos().map((producto) => producto.codigo))
-            .toEqual(["TAL-01"]);
+
+        const productos = resultado.catalogo.obtenerProductos();
+
+        expect(productos.length).toBe(1);
+        expect(productos[0].codigo).toBe("TAL-01");
+        expect(productos[0].precioAnterior).toBe(150);
+        expect(productos[0].imagen)
+            .toBe("assets/images/atornillador.png");
+
+        expect(productos[0].toJSON()).toEqual(productoValido);
+
         expect(resultado.descartados).toEqual([
             { indice: 1, motivo: "precio inválido" }
         ]);
+
         expect(resultado.resumen).toEqual({
             total: 1,
             porCategoria: { Herramientas: 1 },
             precioMinimo: 100,
             precioMaximo: 100
         });
-        expect(FachadaStorage.cargarCatalogo().obtenerProductos().map((producto) => producto.codigo))
-            .toEqual(["TAL-01"]);
+
+        const productosCache = FachadaStorage
+            .cargarCatalogo()
+            .obtenerProductos();
+
+        expect(productosCache.length).toBe(1);
+        expect(productosCache[0].toJSON()).toEqual(productoValido);
     });
 
     it("mantiene la carga remota aunque no pueda persistir la caché", async function () {
@@ -351,53 +377,219 @@ describe("apiService.obtenerCatalogoRemoto y cargarCatalogo", function () {
         }
     });
 
-    it("usa la caché tras un fallo HTTP y conserva el ErrorApi en el resultado", async function () {
-        const cache = new Catalogo([new Producto(registro({ codigo: "CACHE-01" }))]);
+    it("RC1 - usa la caché tras un fallo HTTP y conserva todos los atributos del producto", async function () {
+
+        const datos = registro({
+            codigo: "CACHE-01",
+            precio: 100,
+            precioAnterior: 150,
+            imagen: "assets/images/amoladora.png"
+        });
+
+        const cache = new Catalogo([new Producto(datos)]);
+
         FachadaStorage.guardarCatalogo(cache);
+
         const fetchFn = jasmine.createSpy("fetchFn").and.resolveTo(
             respuesta(null, { ok: false, status: 404 })
         );
+
         spyOn(console, "error");
 
-        const resultado = await cargarCatalogo({ fetchFn, reintentos: 2 });
+        const resultado = await cargarCatalogo({
+            fetchFn,
+            reintentos: 2
+        });
 
         expect(fetchFn).toHaveBeenCalledTimes(1);
         expect(resultado.origen).toBe("cache");
-        expect(resultado.catalogo.obtenerProductos().map((producto) => producto.codigo))
-            .toEqual(["CACHE-01"]);
+
+        const productos = resultado.catalogo.obtenerProductos();
+
+        expect(productos.length).toBe(1);
+        expect(productos[0].codigo).toBe("CACHE-01");
+        expect(productos[0].precioAnterior).toBe(150);
+        expect(productos[0].imagen).toBe("assets/images/amoladora.png");
+
+        expect(productos[0].toJSON()).toEqual(datos);
+
+        expect(resultado.error).toEqual(jasmine.any(ErrorApi));
         expect(resultado.error.tipo).toBe("http");
         expect(resultado.error.estado).toBe(404);
     });
 
-    it("usa el catálogo local ante un error HTTP sin caché y nunca presenta la respuesta fallida como exitosa", async function () {
+    it("RC1 - informa que no hay catálogo disponible ante un error HTTP sin caché", async function () {
         const json = jasmine.createSpy("json");
+
         const fetchFn = jasmine.createSpy("fetchFn").and.resolveTo(
             respuesta(null, { ok: false, status: 404, json })
         );
+
         spyOn(console, "error");
+
         localStorage.removeItem(CLAVES.CACHE_CATALOGO);
 
-        const resultado = await cargarCatalogo({ fetchFn, reintentos: 2 });
+        const resultado = await cargarCatalogo({
+            fetchFn,
+            reintentos: 2
+        });
 
         expect(fetchFn).toHaveBeenCalledTimes(1);
         expect(json).not.toHaveBeenCalled();
-        expect(resultado.origen).toBe("local");
+
+        expect(resultado.origen).toBe("ninguno");
+        expect(resultado.catalogo).toBeNull();
+        expect(resultado.error).toEqual(jasmine.any(ErrorApi));
         expect(resultado.error.tipo).toBe("http");
-        expect(resultado.catalogo.obtenerProductos().length).toBeGreaterThan(0);
+        expect(resultado.error.estado).toBe(404);
+        expect(resultado.descartados).toEqual([]);
+
+        expect(resultado.resumen).toEqual({
+            total: 0,
+            porCategoria: {},
+            precioMinimo: null,
+            precioMaximo: null
+        });
+
+        expect(localStorage.getItem(CLAVES.CACHE_CATALOGO))
+            .toBeNull();
     });
 
-    it("usa el respaldo local con error de datos cuando la colección remota está vacía", async function () {
+    it("RC1 - informa que no hay catálogo disponible cuando la colección remota está vacía", async function () {
         const fetchFn = jasmine.createSpy("fetchFn").and.resolveTo(
             respuesta({ productos: [] })
         );
+
         spyOn(console, "error");
+
         localStorage.removeItem(CLAVES.CACHE_CATALOGO);
 
-        const resultado = await cargarCatalogo({ fetchFn, reintentos: 0 });
+        const resultado = await cargarCatalogo({
+            fetchFn,
+            reintentos: 0
+        });
 
-        expect(resultado.origen).toBe("local");
+        expect(fetchFn).toHaveBeenCalledTimes(1);
+        expect(resultado.origen).toBe("ninguno");
+        expect(resultado.catalogo).toBeNull();
+        expect(resultado.error).toEqual(jasmine.any(ErrorApi));
         expect(resultado.error.tipo).toBe("datos");
-        expect(resultado.catalogo.obtenerProductos().length).toBeGreaterThan(0);
+        expect(resultado.descartados).toEqual([]);
+
+        expect(resultado.resumen).toEqual({
+            total: 0,
+            porCategoria: {},
+            precioMinimo: null,
+            precioMaximo: null
+        });
+
+        expect(localStorage.getItem(CLAVES.CACHE_CATALOGO))
+            .toBeNull();
+    });
+
+    it("RC1 - agota los reintentos ante un error de red sin caché disponible", async function () {
+
+        const causa = new TypeError("Sin conexión");
+
+        const fetchFn = jasmine.createSpy("fetchFn")
+            .and.rejectWith(causa);
+
+        const esperarFn = jasmine.createSpy("esperarFn")
+            .and.resolveTo();
+
+        const alReintentar = jasmine.createSpy("alReintentar");
+
+        spyOn(console, "error");
+
+        localStorage.removeItem(CLAVES.CACHE_CATALOGO);
+
+        const resultado = await cargarCatalogo({
+            fetchFn,
+            esperarFn,
+            alReintentar
+        });
+
+        expect(fetchFn).toHaveBeenCalledTimes(3);
+
+        expect(esperarFn.calls.allArgs()).toEqual([
+            [500],
+            [1000]
+        ]);
+
+        expect(alReintentar).toHaveBeenCalledTimes(2);
+        expect(alReintentar.calls.argsFor(0)[0]).toBe(1);
+        expect(alReintentar.calls.argsFor(1)[0]).toBe(2);
+
+        expect(resultado.origen).toBe("ninguno");
+        expect(resultado.catalogo).toBeNull();
+
+        expect(resultado.error).toEqual(jasmine.any(ErrorApi));
+        expect(resultado.error.tipo).toBe("red");
+        expect(resultado.error.estado).toBeNull();
+        expect(resultado.error.causa).toBe(causa);
+
+        expect(resultado.descartados).toEqual([]);
+
+        expect(resultado.resumen).toEqual({
+            total: 0,
+            porCategoria: {},
+            precioMinimo: null,
+            precioMaximo: null
+        });
+
+        expect(localStorage.getItem(CLAVES.CACHE_CATALOGO))
+            .toBeNull();
+    });
+
+    it("RC1 - ignora una caché corrupta cuando falla Fetch", async function () {
+
+        localStorage.setItem(
+            CLAVES.CACHE_CATALOGO,
+            "{json-invalido"
+        );
+
+        const fetchFn = jasmine.createSpy("fetchFn").and.resolveTo(
+            respuesta(null, { ok: false, status: 404 })
+        );
+
+        spyOn(console, "error");
+
+        const resultado = await cargarCatalogo({
+            fetchFn,
+            reintentos: 0
+        });
+
+        expect(resultado.origen).toBe("ninguno");
+        expect(resultado.catalogo).toBeNull();
+        expect(resultado.error.tipo).toBe("http");
+        expect(resultado.error.estado).toBe(404);
+        expect(resultado.resumen.total).toBe(0);
+        expect(resultado.descartados).toEqual([]);
+    });
+
+    it("RC1 - ignora un catálogo vacío almacenado en caché cuando falla Fetch", async function () {
+
+        const cache = new Catalogo([]);
+
+        expect(FachadaStorage.guardarCatalogo(cache)).toBeTrue();
+
+        const fetchFn = jasmine.createSpy("fetchFn").and.resolveTo(
+            respuesta(null, { ok: false, status: 404 })
+        );
+
+        spyOn(console, "error");
+
+        const resultado = await cargarCatalogo({
+            fetchFn,
+            reintentos: 0
+        });
+
+        expect(resultado.origen).toBe("ninguno");
+        expect(resultado.catalogo).toBeNull();
+        expect(resultado.error.tipo).toBe("http");
+        expect(resultado.error.estado).toBe(404);
+        expect(resultado.resumen.total).toBe(0);
+        expect(resultado.descartados).toEqual([]);
     });
 });
 
@@ -443,7 +635,9 @@ describe("ProcesadorCatalogo", function () {
             nombre: "Taladro",
             categoria: "Herramientas",
             descripcion: "Percutor",
-            precio: 0
+            precio: 0,
+            precioAnterior: null,
+            imagen: null
         }));
         expect(construirProductos([])).toEqual([]);
         expect(() => construirProductos([{}])).toThrowError(TypeError);
@@ -539,8 +733,10 @@ describe("Integración asíncrona del catálogo con el DOM", function () {
         expect(mensaje.textContent).toContain("1 producto(s) cargado(s)");
     });
 
-    it("muestra fallback y reintento tras HTTP 404, y recupera el render al reintentar", async function () {
+    it("RC1 - informa catálogo no disponible tras HTTP 404 y recupera el render al reintentar", async function () {
+
         iframe = await abrirAppControlada();
+
         const doc = iframe.contentDocument;
         const catalogo = doc.querySelector("#catalogo");
         const resultados = doc.querySelector("#resultados-catalogo");
@@ -550,40 +746,153 @@ describe("Integración asíncrona del catálogo con el DOM", function () {
         iframe.contentWindow.__solicitudesCatalogo[0].resolve(
             respuesta(null, { ok: false, status: 404 })
         );
+
         await esperarHasta(
-            () => catalogo.dataset.catalogo === "disponible",
-            "el catálogo de respaldo"
+            () => catalogo.dataset.catalogo === "no-disponible",
+            "el estado de catálogo no disponible",
+            2000
         );
 
-        expect(catalogo.dataset.origen).toBe("local");
+        expect(catalogo.dataset.origen).toBe("ninguno");
         expect(resultados.getAttribute("aria-busy")).toBe("false");
-        expect(doc.querySelectorAll("#resultados-catalogo article[data-product-code]").length).toBe(9);
-        expect(doc.querySelector("#busqueda").disabled).toBeFalse();
+
+        expect(resultados.querySelectorAll("article").length).toBe(0);
+        expect(doc.querySelectorAll("#ofertas-productos article").length).toBe(0);
+        expect(doc.querySelectorAll("#tabla-precios-cuerpo tr").length).toBe(0);
+
+        expect(doc.querySelector("#busqueda").disabled).toBeTrue();
+        expect(doc.querySelector("#categoria").disabled).toBeTrue();
+        expect(doc.querySelector("#orden").disabled).toBeTrue();
+        expect(doc.querySelector("#activar-filtro-precio").disabled).toBeTrue();
+        expect(doc.querySelector("#precio-hasta").disabled).toBeTrue();
+
         expect(mensaje.classList.contains("text-danger")).toBeTrue();
         expect(mensaje.textContent).toContain("No encontramos el catálogo");
-        expect(reintentar.hidden).toBeFalse();
+        expect(mensaje.textContent).toContain("No hay un catálogo disponible");
 
+        expect(reintentar.hidden).toBeFalse();
+        expect(reintentar.disabled).toBeFalse();
+
+        // Reintento de carga.
         reintentar.click();
+
         await esperarHasta(
             () => iframe.contentWindow.__solicitudesCatalogo.length === 2,
-            "la solicitud de reintento"
+            "la solicitud de reintento",
+            2000
         );
+
         expect(catalogo.dataset.catalogo).toBe("cargando");
         expect(resultados.getAttribute("aria-busy")).toBe("true");
         expect(doc.querySelector("#busqueda").disabled).toBeTrue();
+
+        // Verifica que no se dupliquen las solicitudes.
         reintentar.click();
+
         expect(iframe.contentWindow.__solicitudesCatalogo.length).toBe(2);
 
+        // Simula una respuesta exitosa.
         iframe.contentWindow.__solicitudesCatalogo[1].resolve(
-            respuesta({ productos: [registro({ codigo: "RECUPERADO-01" })] })
-        );
-        await esperarHasta(
-            () => catalogo.dataset.origen === "red",
-            "la recuperación del catálogo remoto"
+            respuesta({
+                productos: [
+                    registro({
+                        codigo: "RECUPERADO-01",
+                        precioAnterior: 150,
+                        imagen: "assets/images/atornillador.png"
+                    })
+                ]
+            })
         );
 
-        expect(doc.querySelectorAll("#resultados-catalogo article[data-product-code]").length).toBe(1);
+        await esperarHasta(
+            () => catalogo.dataset.catalogo === "disponible" &&
+                catalogo.dataset.origen === "red",
+            "la recuperación del catálogo remoto",
+            2000
+        );
+
+        expect(resultados.getAttribute("aria-busy")).toBe("false");
+
+        expect(resultados.querySelectorAll("article").length).toBe(1);
+        expect(doc.querySelectorAll("#ofertas-productos article").length).toBe(1);
+        expect(doc.querySelectorAll("#tabla-precios-cuerpo tr").length).toBe(1);
+
+        expect(doc.querySelector("#busqueda").disabled).toBeFalse();
+        expect(doc.querySelector("#categoria").disabled).toBeFalse();
+        expect(doc.querySelector("#orden").disabled).toBeFalse();
+        expect(doc.querySelector("#activar-filtro-precio").disabled).toBeFalse();
+
         expect(mensaje.classList.contains("text-success")).toBeTrue();
         expect(reintentar.hidden).toBeTrue();
+    });
+
+    it("RC1 - renderiza el catálogo desde la caché cuando falla Fetch", async function () {
+
+        const datos = registro({
+            codigo: "CACHE-01",
+            precioAnterior: 150,
+            imagen: "assets/images/atornillador.png"
+        });
+
+        const cache = new Catalogo([new Producto(datos)]);
+
+        FachadaStorage.guardarCatalogo(cache);
+
+        iframe = await abrirAppControlada();
+
+        const doc = iframe.contentDocument;
+        const catalogo = doc.querySelector("#catalogo");
+        const resultados = doc.querySelector("#resultados-catalogo");
+        const mensaje = doc.querySelector("#catalogo-mensaje");
+        const reintentar = doc.querySelector("#reintentar-catalogo");
+
+        iframe.contentWindow.__solicitudesCatalogo[0].resolve(
+            respuesta(null, { ok: false, status: 404 })
+        );
+
+        await esperarHasta(
+            () => catalogo.dataset.catalogo === "disponible" &&
+                catalogo.dataset.origen === "cache",
+            "la recuperación del catálogo desde caché",
+            2000
+        );
+
+        expect(resultados.getAttribute("aria-busy")).toBe("false");
+
+        expect(resultados.querySelectorAll("article").length).toBe(1);
+        expect(doc.querySelectorAll("#ofertas-productos article").length).toBe(1);
+        expect(doc.querySelectorAll("#tabla-precios-cuerpo tr").length).toBe(1);
+
+        const tarjeta = resultados.querySelector(
+            'article[data-product-code="CACHE-01"]'
+        );
+
+        const oferta = doc.querySelector(
+            '#ofertas-productos article[data-product-code="CACHE-01"]'
+        );
+
+        expect(tarjeta).not.toBeNull();
+        expect(oferta).not.toBeNull();
+
+        expect(tarjeta.querySelector("img").getAttribute("src"))
+            .toBe(datos.imagen);
+
+        expect(oferta.querySelector("img").getAttribute("src"))
+            .toBe(datos.imagen);
+
+        expect(oferta.querySelector("del").textContent)
+            .toMatch(/150,00/);
+
+        expect(doc.querySelector("#busqueda").disabled).toBeFalse();
+        expect(doc.querySelector("#categoria").disabled).toBeFalse();
+        expect(doc.querySelector("#orden").disabled).toBeFalse();
+        expect(doc.querySelector("#activar-filtro-precio").disabled).toBeFalse();
+
+        expect(mensaje.classList.contains("text-danger")).toBeTrue();
+        expect(mensaje.textContent)
+            .toContain("Mostramos la última versión guardada");
+
+        expect(reintentar.hidden).toBeFalse();
+        expect(reintentar.disabled).toBeFalse();
     });
 });
