@@ -23,6 +23,9 @@ Este archivo se actualiza con cada Pull Request para registrar avances y correcc
 - [fix/centralizacion-catalogo]Centralización de datos del catálogo y eliminación de fuentes estáticas duplicadas PR: [#229](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/229) — Issue: [#228](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/228) — @angelgc9107-lgtm (Coordinador/Devops)
 - [fix/trazabilidad-changelog-segundo-parcial]Corrección de inconsistencias y trazabilidad del changelog PR: [#231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) — Issue: [#230](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/230) — @angelgc9107-lgtm (Coordinador/Devops)
 
+### Changed
+- [backport/release-actividad-obligatoria-4][GRUPO N°5] [Backport Cuarta Entrega] Sincronización de master hacia develop PR: [#206](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/206) — @angelgc9107-lgtm (Coordinador/Devops)
+
 ## [Release Actividad Obligatoria N°4] - 2026-11-22
 
 ### Added
