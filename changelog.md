@@ -21,7 +21,7 @@ Este archivo se actualiza con cada Pull Request para registrar avances y correcc
 ### Fixed
 - [fix/layout-shift-cls]fix: corrección de CLS en Desktop y Mobile y documentación de evidencias PR: [#223](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/223) — Issue: [#213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/213) — @angelgc9107-lgtm (Coordinador/Devops)
 - [feature/issue-214-mapa-cookies-terceros] [Segundo Parcial] Google Maps se carga a pedido («Ver mapa») para no cargar cookies de terceros al abrir la página: Best Practices de 77 a 100 en Lighthouse - PR: [#221](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/221) - Issue: [#214](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/214) - @Piastrellini (Desarrollador JS Librerías Externas)
-- [fix-centralizacion-catalogo]Centralización de datos del catálogo y eliminación de fuentes estáticas duplicadas PR: [#229](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/229) — Issue: [#228](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/228) — @angelgc9107-lgtm (Coordinador/Devops)
+- [fix/centralizacion-catalogo]Centralización de datos del catálogo y eliminación de fuentes estáticas duplicadas PR: [#229](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/229) — Issue: [#228](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/228) — @angelgc9107-lgtm (Coordinador/Devops)
 
 
 ## [Release Actividad Obligatoria N°4] - 2026-11-22
