@@ -30,7 +30,8 @@ let swalReal;
 const CLAVES_STORAGE_PRUEBAS = [
     "app:carrito:items",
     "app:pedidos:secuencia",
-    "app:pedidos:historial"
+    "app:pedidos:historial",
+    "app:catalogo:cache"
 ];
 
 let valoresOriginalesStorage;
@@ -42,7 +43,8 @@ let valoresOriginalesStorage;
 /**
  * Espera a que la aplicación termine la carga asíncrona del catálogo: script.js
  * marca `#catalogo[data-catalogo="disponible"]` cuando el catálogo ya se puede usar
- * (con cualquier origen: red, caché o local).
+ * (con origen red o caché).
+ * Si no existe un catálogo disponible, la espera termina por tiempo agotado.
  */
 async function esperarCatalogoDisponible(documento, limiteMs = 5000) {
     const inicio = Date.now();
@@ -419,18 +421,29 @@ describe("Controlador - RC44: renderizado dinámico", function () {
 
 });
 
-describe("Controlador - RC60: separación de datos del catálogo", function () {
+describe("Controlador - RC60 y RC1: centralización de datos del catálogo", function () {
 
-    it("RC60 - el módulo conserva los nueve productos y sus precios originales", async function () {
-
-        const { productosIniciales } = await import(
-            "../data/productosIniciales.js"
+    async function obtenerProductosJSON() {
+        const respuesta = await fetch(
+            new URL("../../api/productos.json", import.meta.url),
+            { cache: "no-store" }
         );
 
-        expect(productosIniciales.length).toBe(9);
+        expect(respuesta.ok).toBeTrue();
+
+        const datos = await respuesta.json();
+
+        return datos.productos;
+    }
+
+    it("RC60 y RC1 - el JSON conserva los nueve productos y sus precios originales", async function () {
+
+        const productos = await obtenerProductosJSON();
+
+        expect(productos.length).toBe(9);
 
         expect(
-            productosIniciales.map((producto) => [
+            productos.map((producto) => [
                 producto.codigo,
                 producto.precio
             ])
@@ -447,52 +460,43 @@ describe("Controlador - RC60: separación de datos del catálogo", function () {
         ]);
     });
 
+    it("RC1 - el controlador utiliza la API sin depender de fuentes estáticas redundantes", async function () {
 
-    it("RC60 - el controlador importa los productos sin declararlos localmente", async function () {
+        const archivos = [
+            "../script.js",
+            "../api/apiService.js",
+            "../services/ServicioOfertas.js"
+        ];
 
-        // Desde la carga asíncrona, el controlador pide el catálogo a apiService.js, que
-        // es quien importa los datos locales (respaldo). El controlador sigue sin declararlos.
-        const respuestaApi = await fetch(
-            new URL("../api/apiService.js", import.meta.url),
-            { cache: "no-store" }
-        );
-        expect(respuestaApi.ok).toBeTrue();
-        expect((await respuestaApi.text()).replace(/\s/g, "").replaceAll("'", '"')).toContain(
-            'import{productosIniciales}from"../data/productosIniciales.js"'
-        );
+        const codigos = [];
 
-        const respuesta = await fetch(
-            new URL("../script.js", import.meta.url),
-            { cache: "no-store" }
-        );
+        for (const archivo of archivos) {
+            const respuesta = await fetch(
+                new URL(archivo, import.meta.url),
+                { cache: "no-store" }
+            );
 
-        expect(respuesta.ok).toBeTrue();
+            expect(respuesta.ok).toBeTrue();
 
-        const codigo = await respuesta.text();
+            const codigo = await respuesta.text();
 
-        const codigoNormalizado = codigo
-            .replace(/\s/g, "")
-            .replaceAll("'", '"');
+            expect(codigo).not.toMatch(
+                /\b(productosIniciales|imagenesCatalogo|IMAGENES_CATALOGO)\b/
+            );
 
-        expect(codigoNormalizado).not.toContain(
-            "constproductosIniciales="
-        );
+            codigos.push(codigo);
+        }
 
-        expect(codigoNormalizado).not.toContain(
-            "letproductosIniciales="
+        expect(codigos[0]).toMatch(
+            /import\s*{\s*cargarCatalogo\s*}\s*from/
         );
 
-        expect(codigoNormalizado).not.toContain(
-            "varproductosIniciales="
-        );
+        expect(codigos[1]).toContain("api/productos.json");
     });
 
+    it("RC60 y RC1 - renderiza correctamente los productos del JSON", async function () {
 
-    it("RC60 - renderiza correctamente los productos del módulo de datos", async function () {
-
-        const { productosIniciales } = await import(
-            "../data/productosIniciales.js"
-        );
+        const productos = await obtenerProductosJSON();
 
         const formateador = new Intl.NumberFormat("es-AR", {
             style: "currency",
@@ -505,7 +509,7 @@ describe("Controlador - RC60: separación de datos del catálogo", function () {
         expect(qa("#tabla-precios-cuerpo tr").length).toBe(9);
         expect(qa("#ofertas-productos article").length).toBe(3);
 
-        for (const producto of productosIniciales) {
+        for (const producto of productos) {
 
             const tarjeta = q(
                 `#resultados-catalogo article[data-product-code="${producto.codigo}"]`
@@ -524,7 +528,151 @@ describe("Controlador - RC60: separación de datos del catálogo", function () {
 
             expect(tarjeta.querySelector("strong").textContent)
                 .toBe(formateador.format(producto.precio));
+
+            // RC1 - Imagen obtenida desde el JSON.
+            const imagen = tarjeta.querySelector("img");
+
+            if (producto.imagen) {
+                expect(imagen).not.toBeNull();
+                expect(imagen.getAttribute("src")).toBe(producto.imagen);
+                expect(imagen.alt).toBe(producto.nombre);
+            } else {
+                expect(imagen).toBeNull();
+            }
+
+            // RC1 - Precio anterior obtenido desde el JSON.
+            const precioAnterior = tarjeta.querySelector("del");
+
+            if (producto.precioAnterior > producto.precio) {
+                expect(precioAnterior).not.toBeNull();
+
+                expect(precioAnterior.textContent)
+                    .toBe(formateador.format(producto.precioAnterior));
+            } else {
+                expect(precioAnterior).toBeNull();
+            }
         }
+    });
+
+    it("RC1 - renderiza las ofertas utilizando los atributos del JSON", async function () {
+
+        const productos = await obtenerProductosJSON();
+
+        const ofertas = productos.filter(
+            producto => producto.precioAnterior > producto.precio
+        );
+
+        const formateador = new Intl.NumberFormat("es-AR", {
+            style: "currency",
+            currency: "ARS",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        expect(qa("#ofertas-productos article").length)
+            .toBe(ofertas.length);
+
+        for (const oferta of ofertas) {
+
+            const tarjeta = q(
+                `#ofertas-productos article[data-product-code="${oferta.codigo}"]`
+            );
+
+            expect(tarjeta).not.toBeNull();
+
+            expect(tarjeta.querySelector("h2").textContent)
+                .toBe(oferta.nombre);
+
+            expect(tarjeta.textContent)
+                .toContain(oferta.descripcion);
+
+            expect(tarjeta.querySelector("strong").textContent)
+                .toBe(formateador.format(oferta.precio));
+
+            expect(tarjeta.querySelector("del").textContent)
+                .toBe(formateador.format(oferta.precioAnterior));
+
+            const imagen = tarjeta.querySelector("img");
+
+            if (oferta.imagen) {
+                expect(imagen).not.toBeNull();
+                expect(imagen.getAttribute("src")).toBe(oferta.imagen);
+                expect(imagen.alt).toBe(oferta.nombre);
+            } else {
+                expect(imagen).toBeNull();
+            }
+
+            expect(
+                tarjeta.querySelector('[data-action="agregar-carrito"]')
+            ).not.toBeNull();
+        }
+    });
+
+    it("RC1 - renderiza productos y ofertas sin imagen", async function () {
+
+        const productos = await obtenerProductosJSON();
+
+        const productosModificados = productos.map(producto => ({
+            ...producto,
+            imagen: ["GUANTES-001", "AMOLADORA-001"].includes(producto.codigo)
+                ? null
+                : producto.imagen
+        }));
+
+        const fetchOriginal = win.fetch.bind(win);
+
+        spyOn(win, "fetch").and.callFake((url, opciones) => {
+            if (String(url).endsWith("/api/productos.json")) {
+                return Promise.resolve(
+                    new win.Response(
+                        JSON.stringify({
+                            version: 1,
+                            productos: productosModificados
+                        }),
+                        {
+                            status: 200,
+                            headers: {
+                                "Content-Type": "application/json"
+                            }
+                        }
+                    )
+                );
+            }
+
+            return fetchOriginal(url, opciones);
+        });
+
+        q("#reintentar-catalogo").click();
+
+        await esperarCatalogoDisponible(doc);
+
+        const guantes = q(
+            '#resultados-catalogo article[data-product-code="GUANTES-001"]'
+        );
+
+        const amoladora = q(
+            '#resultados-catalogo article[data-product-code="AMOLADORA-001"]'
+        );
+
+        const oferta = q(
+            '#ofertas-productos article[data-product-code="AMOLADORA-001"]'
+        );
+
+        expect(guantes).not.toBeNull();
+        expect(amoladora).not.toBeNull();
+        expect(oferta).not.toBeNull();
+
+        expect(guantes.querySelector("img")).toBeNull();
+        expect(amoladora.querySelector("img")).toBeNull();
+        expect(oferta.querySelector("img")).toBeNull();
+
+        expect(codigosVisibles().length).toBe(9);
+        expect(qa("#ofertas-productos article").length).toBe(3);
+
+        agregarAlCarrito("GUANTES-001");
+
+        expect(cantidadEnCarrito("GUANTES-001")).toBe("1");
+        expect(texto("#carrito-total")).toMatch(/4\.401,00/);
     });
 
 });
@@ -1730,9 +1878,13 @@ describe("Controlador - persistencia del carrito en Web Storage", function () {
         expect(texto("#contador-carrito")).toBe("0");
     });
 
-    it("no guarda nada en sessionStorage", function () {
+    it("no modifica sessionStorage al agregar un producto al carrito", function () {
+        const sessionAnterior = instantanea(win.sessionStorage);
+
         agregarAlCarrito("GUANTES-001");
-        expect(instantanea(win.sessionStorage)).toEqual({});
+
+        expect(instantanea(win.sessionStorage))
+            .toEqual(sessionAnterior);
     });
 });
 
