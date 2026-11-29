@@ -61,12 +61,41 @@ function crearCatalogo() {
     ]);
 }
 
-/** Catálogo con los tres códigos que usa ServicioOfertas y precios por debajo del precio anterior. */
+/**
+ * Crea un catálogo de prueba con productos que tienen
+ * precio anterior e imagen.
+ * Permite modificar los precios actuales para probar
+ * distintos escenarios de ofertas.
+ */
 function crearCatalogoConOfertas(precios = {}) {
-    const base = { "AMOLADORA-001": 50000, "KIT-TAPONES-001": 80000, "MARTILLO-001": 20000 };
-    const p = { ...base, ...precios };
-    return new Catalogo(Object.entries(p).map(([codigo, precio]) => new Producto({
-        codigo, nombre: `Nombre ${codigo}`, categoria: "Herramientas", descripcion: `Desc ${codigo}`, precio
+
+    const datos = [
+        {
+            codigo: "AMOLADORA-001",
+            precio: 50000,
+            precioAnterior: 65000,
+            imagen: "assets/images/amoladora.png"
+        },
+        {
+            codigo: "KIT-TAPONES-001",
+            precio: 80000,
+            precioAnterior: 99000,
+            imagen: "assets/images/kit-juego-tapones.png"
+        },
+        {
+            codigo: "MARTILLO-001",
+            precio: 20000,
+            precioAnterior: 25000,
+            imagen: "assets/images/martillo-galponero.png"
+        }
+    ];
+
+    return new Catalogo(datos.map(producto => new Producto({
+        ...producto,
+        nombre: `Nombre ${producto.codigo}`,
+        categoria: "Herramientas",
+        descripcion: `Desc ${producto.codigo}`,
+        precio: precios[producto.codigo] ?? producto.precio
     })));
 }
 
@@ -344,20 +373,56 @@ describe("FachadaStorage", function () {
 /* ---------------- ServicioOfertas ---------------- */
 
 describe("ServicioOfertas.obtenerOfertas", function () {
-    it("devuelve las tres ofertas con los datos del catálogo", function () {
-        const ofertas = ServicioOfertas.obtenerOfertas(crearCatalogoConOfertas());
-        expect(ofertas.map((o) => o.codigo)).toEqual(["AMOLADORA-001", "KIT-TAPONES-001", "MARTILLO-001"]);
-        const amoladora = ofertas[0];
-        expect(amoladora.nombre).toBe("Nombre AMOLADORA-001");
-        expect(amoladora.descripcion).toBe("Desc AMOLADORA-001");
-        expect(amoladora.precioActual).toBe(50000);
-        expect(amoladora.precioAnterior).toBe(65000);
-        expect(amoladora.imagen).toMatch(/^assets\/images\//);
+    it("RC1 - devuelve las tres ofertas con todos los atributos del catálogo", function () {
+
+        const catalogo = crearCatalogoConOfertas();
+
+        const ofertas = ServicioOfertas.obtenerOfertas(catalogo);
+
+        expect(ofertas.length).toBe(3);
+
+        expect(ofertas.map(o => o.codigo)).toEqual([
+            "AMOLADORA-001",
+            "KIT-TAPONES-001",
+            "MARTILLO-001"
+        ]);
+
+        for (const producto of catalogo.obtenerProductos()) {
+
+            const oferta = ofertas.find(
+                o => o.codigo === producto.codigo
+            );
+
+            expect(oferta).toBeDefined();
+
+            expect(oferta).toEqual({
+                codigo: producto.codigo,
+                nombre: producto.nombre,
+                descripcion: producto.descripcion,
+                precioActual: producto.precio,
+                precioAnterior: producto.precioAnterior,
+                imagen: producto.imagen
+            });
+        }
     });
 
-    it("el precio actual sale del catálogo y no de la configuración", function () {
-        const ofertas = ServicioOfertas.obtenerOfertas(crearCatalogoConOfertas({ "MARTILLO-001": 12345 }));
-        expect(ofertas[2].precioActual).toBe(12345);
+    it("RC1 - utiliza los precios y la imagen definidos en el producto del catálogo", function () {
+
+        const catalogo = crearCatalogoConOfertas({
+            "MARTILLO-001": 12345
+        });
+
+        const ofertas = ServicioOfertas.obtenerOfertas(catalogo);
+
+        const martillo = ofertas.find(
+            oferta => oferta.codigo === "MARTILLO-001"
+        );
+
+        expect(martillo).toBeDefined();
+        expect(martillo.precioActual).toBe(12345);
+        expect(martillo.precioAnterior).toBe(25000);
+        expect(martillo.imagen)
+            .toBe("assets/images/martillo-galponero.png");
     });
 
     it("el precio anterior siempre es mayor que el actual", function () {
@@ -372,16 +437,112 @@ describe("ServicioOfertas.obtenerOfertas", function () {
         });
     });
 
-    it("falla con RangeError si falta un producto de la oferta en el catálogo", function () {
-        expect(() => ServicioOfertas.obtenerOfertas(crearCatalogo())).toThrowError(RangeError, /Producto no encontrado: AMOLADORA-001/);
+    it("RC1 - devuelve las ofertas disponibles en un catálogo parcial", function () {
+
+        const productos = crearCatalogoConOfertas()
+            .obtenerProductos()
+            .filter(producto => producto.codigo === "MARTILLO-001");
+
+        const catalogo = new Catalogo(productos);
+
+        const ofertas = ServicioOfertas.obtenerOfertas(catalogo);
+
+        expect(ofertas.length).toBe(1);
+        expect(ofertas[0].codigo).toBe("MARTILLO-001");
+        expect(ofertas[0].precioActual).toBe(20000);
+        expect(ofertas[0].precioAnterior).toBe(25000);
+        expect(ofertas[0].imagen)
+            .toBe("assets/images/martillo-galponero.png");
     });
 
-    it("falla con RangeError si el precio actual iguala o supera al anterior", function () {
-        expect(() => ServicioOfertas.obtenerOfertas(crearCatalogoConOfertas({ "AMOLADORA-001": 65000 })))
-            .toThrowError(RangeError, /AMOLADORA-001.*precio anterior/);
-        expect(() => ServicioOfertas.obtenerOfertas(crearCatalogoConOfertas({ "KIT-TAPONES-001": 100000 })))
-            .toThrowError(RangeError, /KIT-TAPONES-001/);
+    it("RC1 - excluye productos cuyo precio actual iguala o supera al anterior", function () {
+
+        const catalogo = crearCatalogoConOfertas({
+            "AMOLADORA-001": 65000,
+            "KIT-TAPONES-001": 100000
+        });
+
+        const ofertas = ServicioOfertas.obtenerOfertas(catalogo);
+
+        const codigos = ofertas.map(oferta => oferta.codigo);
+
+        expect(codigos).not.toContain("AMOLADORA-001");
+        expect(codigos).not.toContain("KIT-TAPONES-001");
+
+        expect(codigos).toEqual(["MARTILLO-001"]);
+
+        expect(ofertas.length).toBe(1);
+        expect(ofertas[0].precioActual).toBe(20000);
+        expect(ofertas[0].precioAnterior).toBe(25000);
     });
+
+    it("RC1 - genera ofertas dinámicamente para cualquier producto del catálogo", function () {
+
+        const producto = new Producto({
+            codigo: "NUEVO-001",
+            nombre: "Llave ajustable",
+            categoria: "Herramientas manuales",
+            descripcion: "Llave ajustable de prueba",
+            precio: 10000,
+            precioAnterior: 15000,
+            imagen: "assets/images/llave-ajustable.png"
+        });
+
+        const catalogo = new Catalogo([producto]);
+
+        const ofertas = ServicioOfertas.obtenerOfertas(catalogo);
+
+        expect(ofertas.length).toBe(1);
+
+        expect(ofertas[0]).toEqual({
+            codigo: "NUEVO-001",
+            nombre: "Llave ajustable",
+            descripcion: "Llave ajustable de prueba",
+            precioActual: 10000,
+            precioAnterior: 15000,
+            imagen: "assets/images/llave-ajustable.png"
+        });
+    });
+
+    it("RC1 - devuelve un arreglo vacío cuando el catálogo no tiene productos", function () {
+
+        const catalogo = new Catalogo([]);
+
+        expect(ServicioOfertas.obtenerOfertas(catalogo))
+            .toEqual([]);
+    });
+
+    it("RC1 - excluye productos que no tienen precio anterior", function () {
+
+        const catalogo = crearCatalogo();
+
+        expect(ServicioOfertas.obtenerOfertas(catalogo))
+            .toEqual([]);
+    });
+
+    it("RC1 - permite generar una oferta cuando el producto no tiene imagen", function () {
+
+        const producto = new Producto({
+            codigo: "PRUEBA-001",
+            nombre: "Producto de prueba",
+            categoria: "Herramientas",
+            descripcion: "Producto sin imagen",
+            precio: 100,
+            precioAnterior: 150,
+            imagen: null
+        });
+
+        const catalogo = new Catalogo([producto]);
+
+        const ofertas = ServicioOfertas.obtenerOfertas(catalogo);
+
+        expect(ofertas.length).toBe(1);
+        expect(ofertas[0].codigo).toBe("PRUEBA-001");
+        expect(ofertas[0].precioActual).toBe(100);
+        expect(ofertas[0].precioAnterior).toBe(150);
+        expect(ofertas[0].imagen).toBeNull();
+    });
+
 });
 
 /* ---------------- ServicioCategorias ---------------- */
