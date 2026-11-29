@@ -360,7 +360,7 @@ Para cada una de las cuatro PRs mínimas (y las adicionales, si corresponde) se 
 | 9 | [PR: 221](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/221) | Desarrollador JS Librerías Externas | 27/11/2026 | Mergeado |
 | 10 | [PR: 222](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/222) | Tester QA/JS - Testing Avanzado | 27/11/2026 | Mergeado |
 | 11 | [PR: 223](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/223) | Coordinador/DevOps | 27/11/2026 | Mergeado |
-| 12 | [PR: 224](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/224) | Desarrollador JS Asíncrono (Fetch & APIs) | 27/11/2026 | Pendiente |
+| 12 | [PR: 224](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/224) | Desarrollador JS Asíncrono (Fetch & APIs) | 27/11/2026 | Mergeado |
 | 13 | [PR: 226](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/226) | Coordinador/DevOps | 27/11/2026 | Mergeado |
 | 14 | [PR: 229](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/229) | Coordinador/DevOps | 29/11/2026 | Mergeado |
 | 15 | [PR: 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Coordinador/DevOps | 29/11/2026 | Mergeado |
