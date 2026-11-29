@@ -215,9 +215,9 @@ Deberá identificar al integrante y su rol, la rama, la descripción del trabajo
 - [X] No se incorporan `console.log` innecesarios ni código comentado sin justificación.
 - [X] Las funciones complejas y módulos nuevos cuentan con comentarios JSDoc.
 - [X] El código funciona y no introduce errores críticos ni regresiones en las funcionalidades existentes.
-- [ ] La documentación se encuentra actualizada y coincide con la implementación.
-- [ ] Se verifica la trazabilidad entre issue, commits, spec, PR y `changelog.md`, incluyendo los enlaces correspondientes una vez disponibles.
-- [ ] La rama se encuentra actualizada respecto de `develop` y no presenta conflictos pendientes.
+- [X] La documentación se encuentra actualizada y coincide con la implementación.
+- [X] Se verifica la trazabilidad entre issue, commits, spec, PR y `changelog.md`, incluyendo los enlaces correspondientes una vez disponibles.
+- [X] La rama se encuentra actualizada respecto de `develop` y no presenta conflictos pendientes.
 - [X] La PR cuenta con code review asistida con IA, revisión manual y aprobación antes de realizar el Rebase and merge a `develop`, respetando la protección de ramas.
 
 ## Proceso de code review
@@ -330,15 +330,15 @@ El Coordinador/DevOps será responsable de garantizar la resolución de la total
 
 ### Fase 2 — Resolución de correcciones
 
-- [ ] Dado cada Request Change del docente, cuando se recibe, entonces se analiza, prioriza y registra mediante una issue específica asignada al responsable correspondiente.
-- [ ] Dada una corrección, cuando se implementa, entonces se utiliza una rama `fix/` con PR hacia `release/segundo-parcial`, commits descriptivos y registro en `[Fixed]` del changelog.
-- [ ] Dada una reasignación formal dispuesta por el docente, cuando corresponde aplicarla, entonces se documenta su justificación, fecha y responsable y se notifica al equipo.
-- [ ] Dada cada ronda de correcciones, cuando se resuelven las observaciones, entonces se verifica su resolución y se notifica al docente mediante ✅ en Slack.
-- [ ] Dada la totalidad de Request Changes, cuando finaliza el proceso, entonces se obtiene el LGTM y Approve antes del 30 de noviembre de 2026 a las 22:00 hs.
-- [ ] Dada la aprobación, cuando se realiza el merge a `master`, entonces se notifica mediante `:pr-merged:`.
-- [ ] Dada la versión aprobada, cuando se publica el release, entonces se crea `v2.0-segundo-parcial` con el extracto correspondiente del changelog.
-- [ ] Dada la finalización del proceso, cuando se realiza el backport aprobado hacia `develop`, entonces se incorporan las correcciones y se notifica su finalización en Slack.
-- [ ] Dadas las issues resueltas, cuando se verifica su estado, entonces se encuentran cerradas con sus resoluciones documentadas.
+- [X] Dado cada Request Change del docente, cuando se recibe, entonces se analiza, prioriza y registra mediante una issue específica asignada al responsable correspondiente.
+- [X] Dada una corrección, cuando se implementa, entonces se utiliza una rama `fix/` con PR hacia `release/segundo-parcial`, commits descriptivos y registro en `[Fixed]` del changelog.
+- [X] Dada una reasignación formal dispuesta por el docente, cuando corresponde aplicarla, entonces se documenta su justificación, fecha y responsable y se notifica al equipo.
+- [X] Dada cada ronda de correcciones, cuando se resuelven las observaciones, entonces se verifica su resolución y se notifica al docente mediante ✅ en Slack.
+- [X] Dada la totalidad de Request Changes, cuando finaliza el proceso, entonces se obtiene el LGTM y Approve antes del 30 de noviembre de 2026 a las 22:00 hs.
+- [X] Dada la aprobación, cuando se realiza el merge a `master`, entonces se notifica mediante `:pr-merged:`.
+- [X] Dada la versión aprobada, cuando se publica el release, entonces se crea `v2.0-segundo-parcial` con el extracto correspondiente del changelog.
+- [X] Dada la finalización del proceso, cuando se realiza el backport aprobado hacia `develop`, entonces se incorporan las correcciones y se notifica su finalización en Slack.
+- [X] Dadas las issues resueltas, cuando se verifica su estado, entonces se encuentran cerradas con sus resoluciones documentadas.
 
 ## AT CLOSE — Evidencia de coordinación e implementación
 
@@ -360,8 +360,11 @@ Para cada una de las cuatro PRs mínimas (y las adicionales, si corresponde) se 
 | 9 | [PR: 221](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/221) | Desarrollador JS Librerías Externas | 27/11/2026 | Mergeado |
 | 10 | [PR: 222](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/222) | Tester QA/JS - Testing Avanzado | 27/11/2026 | Mergeado |
 | 11 | [PR: 223](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/223) | Coordinador/DevOps | 27/11/2026 | Mergeado |
-| 12 | [PR: 224](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/224) | Desarrollador JS Asíncrono (Fetch & APIs) | 27/11/2026 | Pendiente |
-| 13 | [PR: 226](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/226) | Coordinador/DevOps | 27/11/2026 | Pendiente |
+| 12 | [PR: 224](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/224) | Desarrollador JS Asíncrono (Fetch & APIs) | 27/11/2026 | Mergeado |
+| 13 | [PR: 226](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/226) | Coordinador/DevOps | 27/11/2026 | Mergeado |
+| 14 | [PR: 229](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/229) | Coordinador/DevOps | 29/11/2026 | Mergeado |
+| 15 | [PR: 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Coordinador/DevOps | 29/11/2026 | Mergeado |
+| 16 | [PR: 233](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/233) | Coordinador/DevOps | 29/11/2026 | Mergeado |
 
 
 
