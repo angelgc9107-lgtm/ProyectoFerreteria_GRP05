@@ -3,6 +3,12 @@
 Proyecto FerroLab - Actividad Obligatoria N°4 y Segundo Parcial - Programación Web I
 Módulos testeados: `js/api/*.js`, `js/models/*.js`, `js/services/*.js`, `js/utils/storage.js` y `js/script.js` | Framework: Jasmine 5.10.0 (CDN)
 
+> **Actualización — RC1 y RC9 del Segundo Parcial:** mediante RC1 se centralizaron los datos del catálogo en `api/productos.json`, se eliminaron las fuentes estáticas duplicadas y se adaptaron y ampliaron las pruebas automatizadas al nuevo contrato de carga asíncrona.
+>
+> Mediante RC9 se actualiza la documentación de testing para asegurar su consistencia con el contrato vigente, que contempla exclusivamente los orígenes `red`, `cache` y `ninguno`, utilizando una caché válida como único mecanismo de respaldo.
+>
+> Las pruebas, capturas, resultados de ejecución y métricas de cobertura correspondientes a las etapas anteriores se conservan como evidencia histórica y no representan nuevas verificaciones del código actualizado mediante RC1.
+
 ## Segundo Parcial — Corrección RC1: Centralización del catálogo (28/11/2026)
 
 **Rama:** `fix/centralizacion-catalogo`.
@@ -77,20 +83,22 @@ anteriores y las pruebas incorporadas durante la corrección.
 Se adaptaron las pruebas de `api.spec.js` y `script.spec.js`
 al nuevo contrato de carga del catálogo.
 
-La función `cargarCatalogo()` contempla tres posibles orígenes:
+La función `cargarCatalogo()` devuelve una promesa de `ResultadoCarga`, cuyo contrato contempla exclusivamente tres posibles orígenes:
 
-- `red`: catálogo obtenido correctamente mediante Fetch.
-- `cache`: catálogo recuperado desde una carga exitosa anterior.
-- `ninguno`: no existe un catálogo disponible.
+- `red`: catálogo válido obtenido mediante Fetch desde `api/productos.json`.
+- `cache`: catálogo válido recuperado desde una carga exitosa anterior.
+- `ninguno`: no existe un catálogo disponible y la propiedad `catalogo` contiene `null`.
+
+El orden de recuperación establecido es `red` → `cache` → `ninguno`. No existe un catálogo estático alternativo como mecanismo de respaldo.
 
 | Escenario evaluado | Resultado esperado | Estado |
 |---|---|---|
-| Carga exitosa mediante Fetch | Catálogo disponible y almacenamiento en caché | PASS |
-| Error HTTP 404 con caché válida | Recuperación desde la caché sin reintentos | PASS |
-| Error HTTP 404 sin caché | Catálogo no disponible | PASS |
-| Error de red con caché válida | Reintentos y recuperación desde la caché | PASS |
-| Error de red sin caché | Agotamiento de reintentos y catálogo no disponible | PASS |
-| Colección remota vacía sin caché | Catálogo no disponible | PASS |
+| Carga exitosa mediante Fetch | Catálogo disponible, origen `red` y almacenamiento en caché | PASS |
+| Error HTTP 404 con caché válida | Recuperación desde la caché sin reintentos, origen `cache` | PASS |
+| Error HTTP 404 sin caché | `catalogo: null` y `origen: "ninguno"` | PASS |
+| Error de red con caché válida | Reintentos y recuperación desde la caché, origen `cache` | PASS |
+| Error de red sin caché | Agotamiento de reintentos, `catalogo: null` y `origen: "ninguno"` | PASS |
+| Colección remota vacía sin caché | `catalogo: null` y `origen: "ninguno"` | PASS |
 | Caché corrupta | Se descarta la caché inválida | PASS |
 | Caché con catálogo vacío | Se descarta el catálogo vacío | PASS |
 | Registros válidos e inválidos | Se conservan los registros válidos | PASS |
@@ -245,7 +253,9 @@ La suite se ejecutó desde `js/test/test-runner.html` por HTTP. La verificación
 | `script.spec.js` | 140 | 0 |
 | **Total** | **490** | **0** |
 
-`api.spec.js` cubre respuestas válidas y argumentos de `fetch`, errores HTTP y de red diferenciados, reintentos y espera creciente, callback de reintento fallido, timeout, JSON y estructura inválidos, fetch no disponible, fallback por caché/local, caché no persistible, colecciones inválidas/vacías, duplicados, normalización, construcción, resumen `reduce`, agrupación y estados DOM de carga, éxito, error y recuperación por reintento. Los dobles sustituyen `fetch`; ninguna prueba consulta un servicio de API externo. El DOM se crea en iframes `srcdoc` y se restaura la clave de caché al terminar.
+En la versión evaluada el 26/11/2026, `api.spec.js` cubría respuestas válidas y argumentos de `fetch`, errores HTTP y de red diferenciados, reintentos y espera creciente, callback de reintento fallido, timeout, JSON y estructura inválidos, fetch no disponible, fallback por caché/local, caché no persistible, colecciones inválidas/vacías, duplicados, normalización, construcción, resumen `reduce`, agrupación y estados DOM de carga, éxito, error y recuperación por reintento. Los dobles sustituían `fetch`; ninguna prueba consultaba un servicio de API externo. El DOM se creaba en iframes `srcdoc` y se restauraba la clave de caché al terminar.
+
+**Aclaración documental — RC1 y RC9:** las referencias al fallback mediante catálogo local corresponden exclusivamente a la implementación anterior a RC1. El contrato vigente establece la recuperación mediante caché válida como único mecanismo de respaldo y contempla los orígenes `red`, `cache` y `ninguno`. Las pruebas de `api.spec.js` fueron adaptadas y ampliadas de 22 a 26 specs durante RC1, incorporando los escenarios correspondientes al catálogo no disponible y su recuperación. Los resultados y las métricas de cobertura de esta corrida se conservan como evidencia histórica.
 
 **Cobertura V8 de los módulos del catálogo:**
 
@@ -428,7 +438,7 @@ Requiere conexión a internet: Jasmine se carga desde `cdnjs.cloudflare.com` y `
 | `ConfirmadorPedidos: fallos de persistencia` | 3 | Con un storage en memoria que rechaza escrituras: falla la secuencia (no se guarda el historial), falla el historial (se restaura la secuencia) y falla el historial sin poder restaurarla |
 | `ValidacionPedido.validarCampoPedido` | 4 | Valor válido en cada campo, mensaje del modelo para un valor inválido, campo desconocido (`RangeError`) y error inesperado que no se oculta como error de validación |
 | `FachadaStorage` | 23 | Congelada; carrito (round trip, vacío, datos corruptos o con estructura inválida, storage lleno, valor no serializable); historial y secuencia (round trip, corrupto, no es lista, storage lleno); preferencias y caché del catálogo; datos de sesión (borrador, filtros, bienvenida, en `sessionStorage` y no en `localStorage`); storage bloqueado (`SecurityError`) |
-| `ServicioOfertas.obtenerOfertas` | 6 | Las tres ofertas con datos del catálogo, precio actual tomado del catálogo, precio anterior mayor, catálogo inválido (`TypeError`), producto ausente y precio anterior no mayor (`RangeError`) |
+| `ServicioOfertas.obtenerOfertas` | 6 | Contrato histórico de la cuarta entrega: las tres ofertas con datos del catálogo, precio actual tomado del catálogo, precio anterior mayor, catálogo inválido (`TypeError`), producto ausente y precio anterior no mayor (`RangeError`). Este comportamiento fue actualizado mediante RC1 para generar las ofertas dinámicamente a partir de los atributos de los productos. |
 | `ServicioCategorias.obtenerCategorias` | 3 | Únicas y ordenadas, orden del español (`Á`, `Ñ`), catálogo vacío |
 | `ServicioOpcionesPago` | 7 | Métodos aceptados por `Pago`, cuotas por método (1 para efectivo/transferencia; 1, 3 y 6 para tarjeta con su recargo), sin método → `[]`, método inexistente → `[]` y un error que no es de validación (ni `TypeError` ni `RangeError`) que se relanza en lugar de ocultarse |
 
@@ -442,7 +452,7 @@ Requiere conexión a internet: Jasmine se carga desde `cdnjs.cloudflare.com` y `
 | Flujo 2: carrito | 12 | Agregar productos, actualizar cantidades, validar con input, confirmar cambios con change, rechazar cantidades inválidas, eliminar productos e invalidar el pago |
 | Flujo 3: pago y cuotas | 13 | Efectivo/transferencia, tarjeta en 1, 3 y 6 cuotas, cálculo de recargos, validación del método, cambios de cuotas, invalidación de confirmación y cancelación |
 | Flujo 4: confirmación del pedido | 21 | Validación por campo mientras se escribe (`input`) y al salir (`focusout`), validación al enviar el formulario, corrección de errores, generación del resumen, invalidación y regeneración, confirmación, numeración y cancelación con el mensaje visible en `#pago-mensaje` (RC59 y RC61) |
-| RC60: separación de datos del catálogo | 3 | El catálogo se arma desde `js/data/productosIniciales.js` y el controlador no lo declara |
+| RC60: separación de datos del catálogo | 3 | Implementación histórica de la cuarta entrega: el catálogo se construía desde `js/data/productosIniciales.js` y el controlador no declaraba los datos. Mediante RC1 del Segundo Parcial se eliminó dicho archivo y se centralizaron los datos en `api/productos.json`, consumido mediante Fetch. |
 | RC62: persistencia de pedidos | 4 | La numeración y el historial se conservan al recargar, cancelar no modifica el historial ni la secuencia, y la secuencia se restaura si falla el guardado del historial |
 | Requisitos transversales | 7 | Uso del DOM y eventos, accesibilidad, mensajes de estado y controles sobre interacciones del navegador |
 | Persistencia del carrito en Web Storage | 8 | Guarda el carrito al agregar, lo restaura al recargar la página, conserva cambios de cantidad y eliminaciones, carrito vacío tras vaciar y tras confirmar, ignora datos corruptos o con estructura inválida, nada en `sessionStorage` |
@@ -469,11 +479,11 @@ Requiere conexión a internet: Jasmine se carga desde `cdnjs.cloudflare.com` y `
 | Activación y desactivación del filtro de precio | Pruebas del filtro de precio |
 | Recuperación de resultados | Recupera los resultados al corregir una búsqueda sin coincidencias |
 | Recuperación después de un filtro restrictivo | Recupera los productos al quitar un filtro de precio sin coincidencias |
-| Conservación de los datos originales del catálogo | RC60 - el módulo conserva los nueve productos y sus precios originales |
-| Separación de los datos operativos del controlador | RC60 - el controlador importa los productos sin declararlos localmente |
-| Integración del módulo de datos con el DOM | RC60 - renderiza correctamente los productos del módulo de datos |
+| Conservación de los datos originales del catálogo | RC60 (histórico) - el módulo conservaba los nueve productos y sus precios originales |
+| Separación de los datos operativos del controlador | RC60 (histórico) - el controlador importaba los productos sin declararlos localmente |
+| Integración del módulo de datos con el DOM | RC60 (histórico) - renderizaba correctamente los productos del módulo de datos |
 
-**Observación:** Los datos iniciales del catálogo fueron trasladados a un módulo independiente, manteniendo en el controlador únicamente la inicialización de los modelos, la orquestación, los eventos y la manipulación del DOM. Se verificó que no se produjeran regresiones en los cuatro flujos principales ni en la corrección de RC59.
+**Observación histórica — RC60:** durante la cuarta entrega, los datos iniciales del catálogo fueron trasladados a `js/data/productosIniciales.js`, manteniendo en el controlador únicamente la inicialización de los modelos, la orquestación, los eventos y la manipulación del DOM. En aquella etapa se verificó que no se produjeran regresiones en los cuatro flujos principales ni en la corrección de RC59. Esta implementación fue reemplazada posteriormente mediante RC1 del Segundo Parcial.
 
 **Resultado Jasmine:** 12 specs, 0 failures.
 
@@ -487,6 +497,8 @@ Durante la RC1 del Segundo Parcial, los registros y atributos de
 los productos se centralizaron en `api/productos.json`, consumido
 mediante Fetch.
 
+El contrato vigente establece `api/productos.json` como única fuente estática de datos del catálogo, con recuperación mediante caché válida y los orígenes `red`, `cache` y `ninguno`. Cuando no existe un catálogo disponible, la búsqueda y el filtrado permanecen deshabilitados hasta que se recupere la carga.
+
 **Implementación actual:**
 
 - `api/productos.json`
@@ -496,6 +508,7 @@ mediante Fetch.
 - `js/services/ProcesadorCatalogo.js`
 - `js/services/ServicioOfertas.js`
 - `js/script.js`
+- `js/services/FachadaStorage.js`
 
 **Trazabilidad de las pruebas incorporadas y adaptadas:**
 
@@ -658,9 +671,9 @@ Se miden tres cosas, con la cobertura de código de V8 (Chromium, vía Playwrigh
 
 El recuento de ramas depende de cómo V8 compila cada función, así que cambia entre corridas y entre versiones de Chromium: en las corridas de la corrección de QA dio entre 577/579 y 581/583, y la corrida de esta tabla (451 specs, con las PR #186 y #188 y los specs de RC81 a RC84) dio 610/611; en otras corridas con la misma suite dio entre 606/608 y 611/612. El porcentaje se mantiene en 99,7 % - 99,8 %. Por eso los números de ramas se leen como aproximados; las líneas y funciones no varían.
 
-`js/data/imagenesCatalogo.js` solo declara un mapa de constantes y no aparece en la tabla porque la herramienta mide `models`, `services`, `utils` y `script.js`.
+Durante la cuarta entrega, `js/data/imagenesCatalogo.js` declaraba únicamente un mapa de constantes y no se incluía en la tabla porque la herramienta medía `models`, `services`, `utils` y `script.js`. Este archivo fue eliminado posteriormente mediante RC1 del Segundo Parcial, al centralizar los atributos de los productos en `api/productos.json`. La presente medición se conserva como evidencia histórica y no representa la cobertura de la implementación vigente.
 
-La medición histórica anterior (94,2 %, sobre 208 specs) era **solo de líneas** y sobre menos archivos; no incluía los servicios nuevos ni medía funciones ni ramas, y por eso se reemplaza. Una cobertura alta no significa que la aplicación esté bien: los 11 métodos de `FachadaStorage` que la página no usa figuran como cubiertos por sus tests propios aunque ningún flujo real los llama.
+La medición histórica anterior (94,2 %, sobre 208 specs) era **solo de líneas** y sobre menos archivos; no incluía los servicios nuevos ni medía funciones ni ramas, y por eso se reemplaza. Una cobertura alta no garantiza por sí sola el correcto funcionamiento de la aplicación. Durante la cuarta entrega se identificaron 11 métodos de `FachadaStorage` que estaban cubiertos por sus propias pruebas, aunque no eran utilizados por los flujos de la aplicación. Este recuento corresponde a una implementación anterior al Segundo Parcial, en el que se incorporó el uso de la fachada para la persistencia y recuperación de la caché del catálogo. La cantidad actual de métodos utilizados queda pendiente de verificación.
 
 ### Qué falta cubrir y por qué
 
@@ -715,6 +728,20 @@ Esta sección declara qué se usó realmente, para que la documentación no diga
 ---
 
 ## Capturas de Pantalla
+
+### Evidencias de la corrección RC9 — Segundo Parcial
+
+El 29/11/2026 se ejecutó nuevamente la suite completa de Jasmine 5.10.0 sobre la rama `fix/docs-catalogo`, después de actualizar la documentación solicitada mediante RC9.
+
+- **Herramienta:** Jasmine 5.10.0.
+- **Servidor:** HTTP local con caché HTTP deshabilitada.
+- **URL:** `http://127.0.0.1:5500/js/test/test-runner.html`.
+- **Resultado:** 525 specs, 0 failures.
+- **Estado:** PASS.
+
+![Regresión completa RC9](./capturas/captura-rc9-runner-completo.png)
+
+La ejecución mantuvo los resultados obtenidos durante RC1, sin detectar regresiones en la suite automatizada. RC9 corresponde exclusivamente a una corrección documental y no introduce modificaciones en el código de producción.
 
 ### Evidencias de la corrección RC1 — Segundo Parcial
 
@@ -771,8 +798,8 @@ La revisión del docente (RC3) pidió que los hallazgos de QA tengan una issue p
 |---|---|---|---|---|---|
 | H1 | Inicialmente, la validación de los datos del cliente se realizaba al enviar el formulario. Actualmente, el controlador implementa la validación individual mediante los eventos `input` y `focusout`, delegando las reglas de validación al servicio `ValidacionPedido.js` y proporcionando feedback visual y accesible. La validación definitiva al enviar el formulario continúa a cargo de la clase `Pedido`. La suite `script.spec.js` contempla las pruebas correspondientes a RC59. | Desarrollador JS Eventos + DOM | Validación de formularios y manejo de errores | Baja | **Resuelto** mediante la PR [#186](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/186) (RC22 y RC59). Trazabilidad actualizada según RC81 |
 | H2 | Inicialmente, los pedidos y su secuencia no se persistían y la numeración volvía a `0001` al recargar la página. Actualmente, `ConfirmadorPedidos` recupera y almacena el historial y la secuencia mediante `FachadaStorage` en `localStorage`, utilizando las claves `app:pedidos:historial` y `app:pedidos:secuencia`. La suite `script.spec.js` contempla pruebas de persistencia después de recargar, cancelación y manejo de errores de almacenamiento. | Desarrollador JS Local y Session Storage y Desarrollador JS Eventos + DOM | Integración de Web Storage en la aplicación | Media | **Resuelto** mediante la PR [#188](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/188) (RC62). Issue [#176](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/176) cerrada según la revisión del docente. Trazabilidad actualizada según RC82 |
-| H3 | 11 de los 17 métodos de `FachadaStorage` no los llama ningún flujo de la aplicación: solo se usan los del carrito (`cargarCarrito`, `guardarCarrito`) y los del historial y la secuencia de pedidos (`cargarPedidos`, `guardarPedidos`, `cargarSecuenciaPedidos`, `guardarSecuenciaPedidos`) | Desarrollador JS Local y Session Storage | Integración de Web Storage / documentación coherente con el código | Baja | **Abierto**; la documentación ya lo declara |
-| H4 | Inicialmente, los datos del catálogo se encontraban declarados dentro del controlador. Mediante RC60 se trasladaron a `js/data/productosIniciales.js`. Posteriormente, la RC1 del Segundo Parcial identificó múltiples fuentes estáticas de datos de productos. Como corrección, se centralizaron los registros, imágenes y precios anteriores en `api/productos.json`, consumido mediante Fetch. `ServicioOfertas.js` genera las ofertas dinámicamente a partir del catálogo y el controlador conserva sus responsabilidades de orquestación, eventos y manipulación del DOM. Se adaptaron y ampliaron las pruebas de controlador, API, servicios, modelos y persistencia. | Desarrollador JS Asíncrono, Desarrollador JS Eventos + DOM y Tester QA/JS | Centralización de datos, carga asíncrona y separación de responsabilidades | Baja | **Resuelto** mediante la PR [#186](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/186) (RC60) y la corrección RC1 del Segundo Parcial correspondiente a la rama `fix/centralizacion-catalogo`. Regresión: 525 specs, 0 failures. |
+| H3 | Durante la cuarta entrega se identificó que 11 de los 17 métodos de `FachadaStorage` no eran utilizados por los flujos de la aplicación. En el Segundo Parcial se incorporó la utilización de la fachada para la persistencia y recuperación de la caché del catálogo mediante `apiService.js`. El recuento original corresponde a una implementación anterior y no representa necesariamente el estado vigente. | Desarrollador JS Local y Session Storage | Integración de Web Storage / documentación coherente con el código | Baja | **Abierto**; se conserva el hallazgo histórico y queda pendiente verificar la cantidad actual de métodos utilizados. |
+| H4 | Inicialmente, los datos del catálogo se encontraban declarados dentro del controlador. Mediante RC60 se trasladaron a `js/data/productosIniciales.js`. Posteriormente, mediante RC1 del Segundo Parcial, se eliminaron `js/data/productosIniciales.js` y `js/data/imagenesCatalogo.js`, centralizando los registros y atributos de los productos en `api/productos.json`. La carga se realiza mediante Fetch, con recuperación mediante caché válida como único mecanismo de respaldo y los orígenes `red`, `cache` y `ninguno`. `ServicioOfertas.js` genera las ofertas dinámicamente y el controlador conserva sus responsabilidades de orquestación, eventos y manipulación del DOM. Se adaptaron y ampliaron las pruebas de controlador, API, servicios, modelos y persistencia. | Desarrollador JS Asíncrono, Desarrollador JS Eventos + DOM y Tester QA/JS | Centralización de datos, carga asíncrona y separación de responsabilidades | Baja | **Resuelto** mediante la PR [#186](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/186) (RC60) y la PR [#229](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/229) (RC1 del Segundo Parcial), correspondiente a la rama `fix/centralizacion-catalogo`. Regresión RC1: 525 specs, 0 failures. |
 | H5 | Inicialmente, al cancelar el pedido, el mensaje se mostraba en `#pedido-mensaje`, dentro de la sección de confirmación que se ocultaba. Actualmente, `cancelarPedido()` muestra el mensaje en la región visible `#pago-mensaje`, conservando el carrito y las condiciones de pago y limpiando los estados de validación del formulario. La suite `script.spec.js` contempla pruebas que verifican el contenido, la visibilidad y los atributos de accesibilidad del mensaje, además de la posibilidad de retomar el proceso de compra. | Desarrollador JS Eventos + DOM (código) y Tester/QA (spec) | Retroalimentación al usuario / estados de la interfaz | Baja | **Resuelto** mediante la PR [#186](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/186) (RC61). Trazabilidad actualizada según RC84 |
 | H6 | Cobertura informada solo por líneas, sin ramas ni casos borde | Tester/QA | Cobertura y casos borde de las pruebas | Media | **Resuelto** en esta corrección (se miden líneas, funciones y ramas: 99,7 % / 100 % / 99,7 %; las 2 ramas restantes se justifican en «Qué falta cubrir y por qué») |
 | H7 | La suite que dejó la PR #169 terminaba con 3 specs en rojo (220 specs, 3 failures): tres specs del controlador no coincidían con el comportamiento actual | Tester/QA | Aislamiento y mantenimiento de los tests | Media | **Resuelto** en esta corrección (394 specs, 0 failures; ver abajo) |
@@ -801,46 +828,33 @@ Además, el aislamiento del storage entre tests (guardar, borrar y restaurar las
 
 ## Limitaciones del Testing
 
+> Las siguientes limitaciones corresponden a las verificaciones realizadas durante la cuarta entrega. Las limitaciones específicas de la implementación actualizada del catálogo se documentan en el apartado correspondiente a RC1 del Segundo Parcial.
+
 - `script.spec.js` prueba la página real en un iframe, por lo que es más lento que los otros specs (cada test carga `index.html`; la suite completa tarda unos 25 segundos) y depende de los CDN de Bootstrap.
 - El cierre del carrito (`offcanvas`) de Bootstrap se simula con el evento `hidden.bs.offcanvas`; no se prueba la animación real.
 - Los desplazamientos (`scrollIntoView`) no se verifican.
 - La cobertura de ramas es aproximada (ver «Cómo se mide cada número»). El script que la mide está en `js/test/herramientas/` y requiere instalar Playwright aparte (no se agrega como dependencia del proyecto).
 - No se probó la carga de la página con el storage deshabilitado por el navegador (la capa `StorageUtil` y `FachadaStorage` sí lo cubren); en la página solo se prueba el rechazo de escrituras.
 - Los tests no se corrieron en Firefox, Safari ni Edge; solo en Chromium.
-- No se usó Playwright MCP ni se conservaron los prompts de las suites del Tester QA (ver «Herramientas y proceso»).
+- Durante la cuarta entrega no se utilizó Playwright MCP ni se conservaron los prompts originales de las suites del Tester QA (ver «Herramientas y proceso»). En el Segundo Parcial sí se realizaron ejecuciones mediante Playwright MCP, cuyos resultados y evidencias se documentan al comienzo de este archivo.
 - El mapa de Google de `index.html` no se carga ni se prueba.
 - La limitación identificada originalmente en H2 fue resuelta mediante RC62 en la PR [#188](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/188). Actualmente, `script.spec.js` incluye pruebas de persistencia del historial y la secuencia después de recargar la página, cancelación de pedidos sin modificar los datos almacenados y manejo de errores durante el almacenamiento.
 
 ### Limitaciones correspondientes a la RC1 del Segundo Parcial
 
-- Si Fetch falla durante la primera visita y no existe una caché
-  válida, el catálogo no estará disponible. La aplicación informa
-  esta situación y permite reintentar la carga.
+- Si Fetch falla y no existe una caché válida, independientemente de que sea la primera visita o una visita posterior, `cargarCatalogo()` devuelve un resultado con `catalogo: null` y `origen: "ninguno"`. La aplicación informa la indisponibilidad del catálogo, deshabilita los controles de búsqueda y filtrado, conserva el carrito existente y permite reintentar la carga.
 
-- Los catálogos almacenados antes de la RC1 son compatibles con
-  el modelo actualizado. Sin embargo, los atributos `precioAnterior`
-  e `imagen` se inicializan en `null` hasta que se realice una
-  carga exitosa mediante Fetch.
+- Los catálogos almacenados antes de la RC1 son compatibles con el modelo actualizado. Sin embargo, los atributos `precioAnterior` e `imagen` se inicializan en `null` hasta que se realice una carga exitosa mediante Fetch.
 
-- Las pruebas unitarias de imágenes verifican el formato y la
-  conservación de las rutas, pero no garantizan la existencia
-  física ni la disponibilidad de los archivos asociados.
+- Las pruebas unitarias de imágenes verifican el formato y la conservación de las rutas, pero no garantizan la existencia física ni la disponibilidad de los archivos asociados.
 
-- Los errores de red y las respuestas HTTP incorrectas se
-  reproducen mediante dobles de prueba y simulaciones controladas.
+- Los errores de red y las respuestas HTTP incorrectas se reproducen mediante dobles de prueba y simulaciones controladas.
 
-- Las verificaciones realizadas ante la indisponibilidad del
-  catálogo confirmaron la conservación del carrito existente.
-  La regresión de los cuatro flujos principales se realizó con
-  el catálogo disponible.
+- Las verificaciones realizadas ante la indisponibilidad del catálogo confirmaron la conservación del carrito existente. La regresión de los cuatro flujos principales se realizó con el catálogo disponible.
 
-- Los resultados históricos de cobertura V8 no representan
-  las métricas del código modificado durante la RC1.
+- Los resultados históricos de cobertura V8 no representan las métricas del código modificado durante la RC1.
 
-La eliminación del fallback estático constituye una decisión
-técnica adoptada para cumplir con el requisito de mantener
-`api/productos.json` como única fuente estática de datos
-del catálogo.
+La eliminación del fallback estático constituye una decisión técnica adoptada mediante RC1 para mantener `api/productos.json` como única fuente estática de datos del catálogo. El contrato vigente contempla exclusivamente los orígenes `red`, `cache` y `ninguno`, sin recurrir a fuentes estáticas alternativas. Mediante RC9 se asegura la consistencia documental de este comportamiento.
 
 ---
 
@@ -872,12 +886,13 @@ La suite de la tercera entrega (143 tests sobre funciones con `prompt()` y `aler
 
 ---
 
-**Última Actualización:** 29/11/2026 — Corrección RC1 del Segundo Parcial:
-centralización del catálogo, adaptación y ampliación de las pruebas
-automatizadas y regresión funcional completa.
+**Última Actualización:** 29/11/2026 — Correcciones RC1 y RC9 del Segundo Parcial.
+
+- **RC1:** centralización del catálogo, eliminación de fuentes estáticas duplicadas, adaptación y ampliación de las pruebas automatizadas y regresión funcional completa.
+- **RC9:** actualización de la documentación de testing conforme al contrato vigente del catálogo, contextualización de las referencias históricas y consistencia documental de los escenarios de carga, recuperación y disponibilidad del catálogo.
 
 **Tester/QA Engineer:** Alan Diaz (@alandox1)
 
 **Tester QA/JS - Segundo Parcial:** @LuchoBarrionuevo13
 
-**Responsable de la corrección RC1 — Coordinador/DevOps - Segundo Parcial:** @angelgc9107-lgtm
+**Responsable de las correcciones RC1 y RC9 — Coordinador/DevOps - Segundo Parcial:** @angelgc9107-lgtm

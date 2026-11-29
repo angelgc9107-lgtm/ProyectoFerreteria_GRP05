@@ -4,6 +4,12 @@
 **Se traza contra:** `plan.md` — consigna del Segundo Parcial, secciones 2.1, 2.2, 3, 4.1 a 4.4, 5, 6 y 7; especificaciones de los roles participantes.  
 **Entrega:** Segundo Parcial — FerroLab
 
+> **Actualización — RC1 y RC9 del Segundo Parcial:** mediante RC1 se centralizaron los datos del catálogo en `api/productos.json`, se eliminaron las fuentes estáticas duplicadas y se estableció la caché como único mecanismo de respaldo.
+>
+> Mediante RC9 se actualizan los criterios técnicos de coordinación, revisión y aprobación para asegurar su consistencia con el contrato vigente del catálogo, cuyos orígenes posibles son `red`, `cache` y `ninguno`.
+>
+> Los prompts originales y los hallazgos de las code reviews anteriores a RC1 se conservan como evidencia histórica, sin modificar su contenido ni las condiciones originales de revisión.
+
 ## BEFORE
 
 ## Qué se va a hacer
@@ -34,19 +40,24 @@ La trazabilidad mediante issues, commits, PRs, specs y changelog permitirá iden
 
 #### Qué se espera de la PR
 
-Implementación del consumo asíncrono mediante Fetch API y promesas, utilizando una API externa o un archivo JSON estático debidamente justificado. Los datos deberán procesarse, validarse e integrarse con el DOM y las clases del dominio, contemplando los estados de carga y los errores, sin alterar innecesariamente las responsabilidades de los módulos existentes.
+Implementación del consumo asíncrono mediante Fetch API y promesas, utilizando `api/productos.json` como única fuente estática de registros y atributos de los productos. Los datos deberán procesarse, validarse e integrarse con el DOM y las clases del dominio, contemplando los estados de carga, los errores y la disponibilidad del catálogo. Conforme a RC1, la recuperación ante errores se realiza exclusivamente mediante una caché válida, sin recurrir a fuentes estáticas adicionales y respetando la separación de responsabilidades de los módulos existentes.
 
 #### Archivos esperados
 
 - `js/api/apiService.js`.
-- `api/productos.json` o archivo equivalente, si se selecciona JSON estático.
-- `js/script.js`, `index.html`, estilos, clases de `js/models/` y `js/utils/storage.js`, únicamente según las necesidades justificadas de integración.
+- `api/productos.json`, como única fuente estática de datos del catálogo.
+- `js/services/ProcesadorCatalogo.js`.
+- `js/services/ServicioOfertas.js`.
+- `js/services/FachadaStorage.js`.
+- `js/models/Producto.js`.
+- `js/script.js`, `index.html`, estilos y módulos de Storage, únicamente según las necesidades justificadas de integración.
 - `docs/03-specs/segundo-parcial/spec-dev-async-fetch.md`.
 - `changelog.md`.
 
 #### Criterios de revisión y aprobación — Planificación
 - [X] El BEFORE del spec se encuentra commiteado antes de escribir código e incluye la selección y justificación de la fuente de datos, el diseño de los estados de carga, las funciones de orden superior previstas y los criterios de aceptación.
-- [X] El BEFORE define la estructura y responsabilidades de apiService.js, la estrategia de gestión de errores, reintentos y fallbacks, la validación y sanitización de datos, y la integración con el DOM, POO y Storage, respetando las responsabilidades de js/script.js como controlador.
+- [X] El BEFORE original definió la estructura y responsabilidades de `apiService.js`, la estrategia de gestión de errores, reintentos y mecanismos de respaldo, la validación y sanitización de datos y la integración con el DOM, POO y Storage, respetando las responsabilidades de `js/script.js` como controlador.
+- [X] Mediante RC1 se actualizó el contrato de `ResultadoCarga`, estableciendo los orígenes `red`, `cache` y `ninguno`, la caché válida como único mecanismo de respaldo y el estado de catálogo no disponible. Mediante RC9 se adecuó la documentación a estas decisiones técnicas.
 - [X] Se planifican los casos de prueba en coordinación con el Tester QA y las verificaciones necesarias para evitar regresiones en los cuatro flujos existentes.
 #### Criterios de revisión y aprobación
 - [X] Se implementa el consumo asíncrono de datos mediante `fetch()` y promesas.
@@ -54,14 +65,24 @@ Implementación del consumo asíncrono mediante Fetch API y promesas, utilizando
 - [X] Se implementa `try-catch` para gestionar los errores de las operaciones asíncronas, incluyendo errores HTTP y de red.
 - [X] Se muestran estados visuales `loading`, `success` y `error` en la interfaz.
 - [X] Se presentan mensajes de error comprensibles para el usuario.
-- [X] Se implementan reintentos o fallbacks cuando corresponda, o se justifica por qué no son necesarios.
+- [X] Se implementan los reintentos y el tiempo límite de espera establecidos en el contrato de `apiService.js`.
+- [X] Se utiliza una caché válida como único mecanismo de respaldo ante errores de carga remota.
+- [X] El contrato de `ResultadoCarga` contempla exclusivamente los orígenes `red`, `cache` y `ninguno`.
+- [X] Cuando falla Fetch y no existe una caché válida, se devuelve `catalogo: null` y `origen: "ninguno"`.
+- [X] Se informa la indisponibilidad del catálogo, se deshabilitan los controles de búsqueda y filtrado y se permite recuperar el catálogo mediante un reintento.
 - [X] Se utilizan `map()`, `filter()` y `reduce()` para transformar, filtrar y agregar o calcular datos respectivamente, con un propósito coherente con la implementación.
-- [X] Los datos recibidos se validan y sanitizan antes de ser utilizados.
+- [X] Los datos recibidos se validan y sanitizan antes de ser utilizados, incluyendo los atributos `imagen` y `precioAnterior`.
+- [X] `api/productos.json` constituye la única fuente estática de registros y atributos de los productos.
+- [X] Se eliminan las fuentes estáticas duplicadas `js/data/productosIniciales.js` y `js/data/imagenesCatalogo.js`.
+- [X] Las ofertas se generan dinámicamente mediante `ServicioOfertas`, sin utilizar códigos, precios ni imágenes de productos predefinidos.
 - [X] Los datos obtenidos se integran dinámicamente con el DOM.
 - [X] El consumo de datos se encuentra encapsulado en un módulo dedicado.
-- [X] Se respetan los contratos de las clases POO existentes y se coordina la persistencia con Storage cuando resulte necesaria.
+- [X] Se respetan las responsabilidades de las clases POO y se actualiza el modelo `Producto` para incorporar, validar y serializar los atributos `imagen` y `precioAnterior`.
+- [X] La persistencia y recuperación de la caché se realizan mediante `FachadaStorage`, conservando los atributos de los productos.
 - [X] `js/script.js` conserva exclusivamente sus responsabilidades de controlador, eventos, DOM y orquestación; no duplica reglas de negocio ni incorpora detalles de persistencia o consumo de API.
-- [X] Los cuatro flujos existentes de FerroLab mantienen su funcionamiento: búsqueda y filtrado, carrito, pago y cuotas, y resumen y confirmación del pedido.
+- [X] Los cuatro flujos existentes de FerroLab mantienen sus reglas de negocio: búsqueda y filtrado, carrito, pago y cuotas, y resumen y confirmación del pedido, considerando la disponibilidad del catálogo.
+- [X] La indisponibilidad del catálogo no elimina los productos previamente incorporados al carrito.
+- [X] Se contemplan pruebas de regresión para los orígenes `red`, `cache` y `ninguno`, incluyendo la recuperación del catálogo mediante reintentos.
 - [X] Se incorporan comentarios JSDoc en los módulos nuevos y funciones complejas.
 - [X] Se coordinan con el Tester QA los casos de prueba de las funciones asíncronas.
 - [X] Se responden las issues reportadas por QA y se documenta su resolución.
@@ -142,15 +163,22 @@ Implementación de las suites de Jasmine para Fetch y la librería externa, actu
 
 #### Criterios de revisión y aprobación — Jasmine
 
-- [X] `api.spec.js` contiene pruebas de respuesta exitosa, error HTTP y error de red.
+- [X] `api.spec.js` contiene pruebas de respuesta exitosa, errores HTTP, errores de red, timeout, reintentos, formato incorrecto y registros inválidos.
+- [X] Se verifica que `cargarCatalogo()` devuelve únicamente los orígenes `red`, `cache` y `ninguno`.
+- [X] Se verifica la recuperación del catálogo mediante una caché válida ante errores de carga remota.
+- [X] Se verifica que, ante un error de carga remota sin caché válida, el resultado contiene `catalogo: null` y `origen: "ninguno"`.
 - [X] Se verifica el procesamiento de datos mediante `map()`, `filter()` y `reduce()`.
 - [X] Se prueba la integración de los datos con el DOM cuando corresponde.
 - [X] `library.spec.js` contiene pruebas de inicialización, configuración correcta, funcionalidad principal, manejo de errores e interacción con otras partes del sistema.
 - [X] Las pruebas verifican comportamientos reales de los módulos y no dependen innecesariamente de servicios externos; se utilizan mocks o spies cuando corresponde.
 - [X] Las nuevas suites se ejecutan correctamente mediante el runner de Jasmine.
-- [X] Se refactoriza `script.spec.js` si resulta necesario y se actualiza `models.spec.js` si se modifican las clases POO.
+- [X] Se actualiza `script.spec.js` para contemplar los estados de disponibilidad del catálogo, la recuperación mediante reintentos y la conservación del carrito ante errores de carga.
+- [X] Se actualiza `models.spec.js` para verificar la incorporación, validación y serialización de los atributos `imagen` y `precioAnterior`.
+- [X] Se actualiza `storage.spec.js` para verificar la persistencia de los atributos del catálogo y la compatibilidad con registros anteriores.
+- [X] Se actualiza `services.spec.js` para verificar la generación dinámica de ofertas a partir de los atributos de los productos.
 - [X] Se mantiene o mejora la cobertura de testing y se verifica que no se introduzcan regresiones en las pruebas existentes.
-- [X] Se documentan los resultados reales de ejecución, incluyendo la cantidad de tests exitosos y fallidos.
+- [X] Se documentan los resultados reales de ejecución, incluyendo la cantidad de tests exitosos y fallidos, diferenciando las evidencias históricas de las correspondientes al contrato actualizado mediante RC1.
+- [X] Se documenta la regresión posterior a RC1, con un resultado de 525 specs y 0 failures, en `js/test/testing-doc.md`.
 
 #### Criterios de revisión y aprobación — Lighthouse
 
@@ -234,14 +262,18 @@ Se conservarán los prompts originales utilizados en cada code review, junto con
 
 ## Decisiones de coordinación y arquitectura
 
-- **Separación de responsabilidades:** `js/script.js` conservará exclusivamente eventos, DOM y orquestación; las reglas de negocio permanecerán en `js/models/`, la persistencia en `js/utils/storage.js` y el consumo asíncrono en un módulo dedicado. La integración de la librería se encapsulará cuando resulte necesario.
+- **Separación de responsabilidades:** `js/script.js` conserva exclusivamente eventos, DOM y orquestación; las reglas de negocio se encuentran encapsuladas en los modelos y servicios correspondientes, la persistencia se gestiona mediante `FachadaStorage` y `js/utils/storage.js`, y el consumo asíncrono se encuentra encapsulado en `js/api/apiService.js`. La integración de la librería externa mantiene su encapsulamiento mediante `ServicioDialogos`.
+- **Centralización del catálogo:** `api/productos.json` constituye la única fuente estática de registros y atributos de los productos, incluyendo `imagen` y `precioAnterior`. Se eliminan las fuentes estáticas duplicadas conforme a RC1.
+- **Estrategia de recuperación:** la carga asíncrona prioriza la obtención de datos mediante Fetch y utiliza una caché válida como único mecanismo de respaldo. Si ambas alternativas fallan, el resultado contiene `catalogo: null` y `origen: "ninguno"`.
+- **Disponibilidad del catálogo:** se contemplan los estados `cargando`, `disponible` y `no-disponible`. Ante la indisponibilidad del catálogo, se deshabilitan los controles de búsqueda y filtrado, se conserva el carrito existente y se permite reintentar la carga.
+- **Generación dinámica de ofertas:** `ServicioOfertas` obtiene las ofertas a partir de los atributos de los productos disponibles, sin depender de códigos, precios o imágenes predefinidos.
 - **Integración progresiva:** se respetarán los tres momentos de Lighthouse; se coordinará una URL de GitHub Pages que corresponda al estado evaluado, verificando el despliegue antes de cada auditoría y dejando la configuración final en `release/segundo-parcial`.
 - **Prevención de conflictos:** se coordinarán las modificaciones de `js/script.js`, `index.html`, estilos y `changelog.md` entre los roles que los compartan.
 - **Protección de ramas:** `develop` y `master` permanecerán protegidas; no se omitirán las PRs ni las aprobaciones correspondientes.
 - **Trazabilidad:** se registrarán las contribuciones individuales de las ramas feature en `Added` y correcciones con enlaces a PRs e issues; las correcciones de release se documentarán en `[Fixed]`.
 - **Estructura:** se mantendrán los nuevos specs en `docs/03-specs/segundo-parcial/`, las auditorías en `docs/04-testing/` y la documentación de librerías en `docs/07-librerias/`, siguiendo la estructura final del apartado 5.1 de la consigna.
 - **Umbrales:** se utilizará ≥95 en Performance, Accessibility, Best Practices y SEO, conforme al apartado 4.3, por encima de los valores ilustrativos inferiores del ejemplo de auditoría.
-- **Storage:** se coordinarán los ajustes necesarios con los responsables de la implementación existente; el parcial no contempla un rol Storage independiente.
+- **Storage:** se coordinan los ajustes necesarios con los responsables de la implementación existente; el parcial no contempla un rol Storage independiente. La persistencia y recuperación de la caché del catálogo se realizan mediante `FachadaStorage`, conservando los atributos de los productos y respetando la separación de responsabilidades.
 - **Responsabilidades:** el Coordinador revisará y gestionará las implementaciones de los demás roles sin asumirlas automáticamente; las reasignaciones formales se documentarán conforme a la consigna.
 
 ## Gestión de correcciones de las Actividades Obligatorias N.º 4
@@ -354,7 +386,7 @@ Para cada una de las cuatro PRs mínimas (y las adicionales, si corresponde) se 
 | 2 | [PR: 211](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/211) | Desarrollador JS Asíncrono (Fetch & APIs) | 26/11/2026 | Mergeado |
 | 3 | [PR: 215](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/215) | Tester QA/JS - Testing Avanzado | 26/11/2026 | Mergeado |
 | 4 | [PR: 216](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/216) | Desarrollador JS Librerías Externas | 26/11/2026 | Mergeado |
-| 5 | [PR: 217](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/217) | Desarrollador JS Asíncrono (Fetch & APIs) | 26/11/2026 | Mergedo |
+| 5 | [PR: 217](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/217) | Desarrollador JS Asíncrono (Fetch & APIs) | 26/11/2026 | Mergeado |
 | 7 | [PR: 219](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/219) | Desarrollador JS Librerías Externas | 27/11/2026 | Mergeado |
 | 8 | [PR: 220](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/220) | Tester QA/JS - Testing Avanzado | 27/11/2026 | Mergeado |
 | 9 | [PR: 221](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/221) | Desarrollador JS Librerías Externas | 27/11/2026 | Mergeado |
@@ -365,7 +397,8 @@ Para cada una de las cuatro PRs mínimas (y las adicionales, si corresponde) se 
 | 14 | [PR: 229](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/229) | Coordinador/DevOps | 29/11/2026 | Mergeado |
 | 15 | [PR: 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Coordinador/DevOps | 29/11/2026 | Mergeado |
 | 16 | [PR: 233](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/233) | Coordinador/DevOps | 29/11/2026 | Mergeado |
-
+| 17 | [PR: 235](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/235) | Coordinador/DevOps | 29/11/2026 | Mergeado |
+| 18 | [PR: 237](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/237) | Coordinador/DevOps | 29/11/2026 | Mergeado |
 
 
 ### Correcciones de AO4, aprobación y backport inicial
@@ -398,7 +431,15 @@ Pendiente al finalizar.
 
 | Request Change / enlace | Issue | Rol asignado | Prioridad | PR de corrección | Estado / resolución |
 |---|---|---|---|---|---|
-| Pendiente | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
+| [RC1 — Centralización del catálogo y eliminación de fuentes estáticas duplicadas](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606338) | [ISSUE #228](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/228)| Coordinador/DevOps | Alta | [PR 229](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/229) | Resuelto. Se centralizaron los datos en `api/productos.json` y se eliminó el fallback estático. |
+| [RC2 — Título incorrecto de la PR #224 en changelog.md](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606340) | [ISSUE #230](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/230) | Coordinador/DevOps | Baja | [PR 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Resuelto. Se corrigió el título de la PR. |
+| [RC3 — Rama incorrecta de la PR #211 en changelog.md](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606342) | [ISSUE #230](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/230) | Coordinador/DevOps | Media | [PR 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Resuelto. Se corrigió la referencia a la rama correspondiente. |
+| [RC4 — Título incorrecto de la PR #216 en changelog.md](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606344) | [ISSUE #230](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/230) | Coordinador/DevOps | Baja | [PR 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Resuelto. Se corrigió el título de la PR. |
+| [RC5 — Título incorrecto de la PR #219 en changelog.md](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606352) | [ISSUE #230](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/230) | Coordinador/DevOps | Baja | [PR 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Resuelto. Se corrigió el título de la PR. |
+| [RC6 — Título incorrecto de la PR #221 en changelog.md](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606357) | [ISSUE #230](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/230) | Coordinador/DevOps | Baja | [PR 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Resuelto. Se corrigió el título de la PR. |
+| [RC7 — Estado y asignación desactualizados de la Issue #213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606363) | [ISSUE #232](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/232) | Coordinador/DevOps | Media | [PR 233](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/233) | Corrección documental preparada. Pendiente de validación. |
+| [RC8 — Evidencias adicionales sin formato ni ubicación de Test Case](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728632969) | [ISSUE #232](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/232) | Coordinador/DevOps | Media | [PR 233](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/233) | Se formalizaron TC-14 y TC-15 y se reorganizaron sus evidencias. Pendiente de validación. |
+| [RC9 — Inconsistencias documentales residuales de RC1](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4732768343) | [ISSUE #234](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/234) | Coordinador/DevOps | Media | [PR 235](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/235) | Resuelto. Actualización de los specs de Fetch y Coordinador/DevOps, documentación de Jasmine y verificación de las evidencias de regresión. |
 
 ### Reasignaciones de responsabilidades y contingencias
 
@@ -774,6 +815,7 @@ Restricciones
 Realizá únicamente la code review. La decisión final será responsabilidad del Coordinador/DevOps. Si el Coordinador lo autoriza, se pueden comentar los hallazgos respetando los formatos establecidos.
 ```
 - **PR revisada y rol:** PR 217
+- **Aclaración documental — RC1 y RC9:** esta code review corresponde a la implementación original del Desarrollador JS Asíncrono, anterior a la centralización del catálogo. Las referencias a `js/data/productosIniciales.js`, al fallback estático y al origen `local` se conservan exclusivamente como evidencia histórica. El contrato vigente establece `api/productos.json` como única fuente estática de datos, la caché válida como único mecanismo de respaldo y los orígenes `red`, `cache` y `ninguno`. Ante un catálogo no disponible, se deshabilitan la búsqueda y el filtrado, se conserva el carrito existente y se permite reintentar la carga. La actualización del contrato se documenta en [spec-dev-async-fetch.md](./spec-dev-async-fetch.md).
 - **Archivos diff de contexto**
 - `docs/03-specs/segundo-parcial/spec-dev-async-fetch.md`
 - `docs/03-specs/segundo-parcial/spec-coord-devops-segundo-parcial.md`
@@ -965,6 +1007,7 @@ Restricciones
 Realizá únicamente la code review. La decisión final será responsabilidad del Coordinador/DevOps. Si el Coordinador lo autoriza, se pueden comentar los hallazgos respetando los formatos establecidos.
 ```
 - **PR revisada y rol:** PR 219
+- **Aclaración documental — RC1 y RC9:** esta code review corresponde a la integración original de SweetAlert2, anterior a la centralización del catálogo. La referencia al catálogo local dentro del prompt se conserva exclusivamente como evidencia histórica. El contrato vigente contempla los orígenes `red`, `cache` y `ninguno`. La integración de la librería externa debe respetar los estados de disponibilidad del catálogo y mantener la independencia respecto del origen de los datos, sin introducir regresiones en los flujos existentes.
 - **Archivos diff de contexto**
 - `docs/03-specs/segundo-parcial/spec-coord-devops-segundo-parcial.md`
 - `docs/03-specs/segundo-parcial/spec-dev-libreria-externa.md`
