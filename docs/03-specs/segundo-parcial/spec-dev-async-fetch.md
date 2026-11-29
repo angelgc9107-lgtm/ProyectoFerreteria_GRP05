@@ -15,6 +15,17 @@
 
 > Orden obligatorio de commits: este archivo (sección BEFORE) se commitea **antes** que cualquier cambio de código del rol.
 
+> **Actualización — RC1 del Segundo Parcial (29/11/2026):**
+> Las secciones BEFORE y AT CLOSE conservan la planificación,
+> las decisiones técnicas y las evidencias de la implementación
+> original del Desarrollador JS Asíncrono.
+>
+> La corrección RC1 modifica el contrato de datos, la estrategia
+> de fallback y los estados de disponibilidad del catálogo.
+> El comportamiento vigente se documenta en el apartado
+> [Corrección RC1 — Centralización del catálogo](#corrección-rc1--centralización-del-catálogo),
+> incorporado por el Coordinador/DevOps.
+
 ---
 
 # BEFORE — Se completa antes de escribir código
@@ -333,20 +344,20 @@ Los tres Test Cases de Lighthouse (baseline, post-fetch y post-librería) son re
 
 ## 7. Criterios de aceptación
 
-- [ ] `api/productos.json` con los 9 productos del proyecto, sin cambios de códigos ni precios.
-- [ ] `js/api/apiService.js` implementado con `fetch`, `async/await` y `try/catch`, documentado con JSDoc.
-- [ ] El `fetch` está solo en `apiService.js`; `script.js` no llama a `fetch` directamente.
-- [ ] Los tres estados visuales (loading / success / error) se ven en la interfaz, con `aria-busy` y mensajes en `#catalogo-mensaje`, y se distingue la disponibilidad del catálogo del mensaje: con un respaldo (`cache` o `local`) se muestra la advertencia y los cuatro flujos siguen funcionando.
-- [ ] Manejo de errores completo: red, HTTP 4xx/5xx, formato inválido y datos inválidos, con mensajes amigables (sin detalles técnicos en pantalla).
-- [ ] Reintentos con espera creciente (máx. 2) y tiempo límite de 8 s por intento.
-- [ ] Fallbacks funcionando: caché en `localStorage` y luego `productosIniciales`.
-- [ ] `map`, `filter` y `reduce` aplicados a la colección en `ProcesadorCatalogo.js`.
-- [ ] Datos validados y sanitizados; el contenido de la API se inserta con `textContent`.
-- [ ] Datos integrados al DOM dinámicamente y guardados con `FachadaStorage`.
-- [ ] Casos de test coordinados con el Tester QA/JS (sección 6).
-- [ ] Casos de QA de validación y sanitización (códigos duplicados, `trim()`, tipos incorrectos y renderizado seguro con `textContent`) definidos en 6.1 D y coordinados con el Tester QA/JS.
-- [ ] Comportamientos de los cuatro flujos preservados (sección 6.3), con sus casos específicos definidos junto al Tester QA/JS.
-- [ ] Issues respondidas, PR a `develop` revisada por el Coordinador/DevOps y línea en `changelog.md` con link a la PR y a la issue.
+- [X] `api/productos.json` con los 9 productos del proyecto, sin cambios de códigos ni precios.
+- [X] `js/api/apiService.js` implementado con `fetch`, `async/await` y `try/catch`, documentado con JSDoc.
+- [X] El `fetch` está solo en `apiService.js`; `script.js` no llama a `fetch` directamente.
+- [X] Los tres estados visuales (loading / success / error) se ven en la interfaz, con `aria-busy` y mensajes en `#catalogo-mensaje`, y se distingue la disponibilidad del catálogo del mensaje: con un respaldo (`cache` o `local`) se muestra la advertencia y los cuatro flujos siguen funcionando.
+- [X] Manejo de errores completo: red, HTTP 4xx/5xx, formato inválido y datos inválidos, con mensajes amigables (sin detalles técnicos en pantalla).
+- [X] Reintentos con espera creciente (máx. 2) y tiempo límite de 8 s por intento.
+- [X] Fallbacks funcionando: caché en `localStorage` y luego `productosIniciales`.
+- [X] `map`, `filter` y `reduce` aplicados a la colección en `ProcesadorCatalogo.js`.
+- [X] Datos validados y sanitizados; el contenido de la API se inserta con `textContent`.
+- [X] Datos integrados al DOM dinámicamente y guardados con `FachadaStorage`.
+- [X] Casos de test coordinados con el Tester QA/JS (sección 6).
+- [X] Casos de QA de validación y sanitización (códigos duplicados, `trim()`, tipos incorrectos y renderizado seguro con `textContent`) definidos en 6.1 D y coordinados con el Tester QA/JS.
+- [X] Comportamientos de los cuatro flujos preservados (sección 6.3), con sus casos específicos definidos junto al Tester QA/JS.
+- [X] Issues respondidas, PR a `develop` revisada por el Coordinador/DevOps y línea en `changelog.md` con link a la PR y a la issue.
 
 ## 8. Herramientas y coordinación
 
@@ -420,3 +431,366 @@ Los tres Test Cases de Lighthouse (baseline, post-fetch y post-librería) son re
 - **Revisión técnica de la PR #224 (issue #212):** RC01 (sin auditoría posterior a las correcciones): se documentó la auditoría sobre la rama sola (Performance 86, no alcanza el 95) y quedan pendientes la de la combinación con #213 y la verificación del Tester QA/JS; la issue #212 sigue abierta. RC02 (trazabilidad): descripción de la PR vinculada a #212 y línea en `changelog.md`. RC03 (pruebas sin evidencia verificable): commits probados y salidas completas en `docs/03-specs/segundo-parcial/evidencia-dev-async/`; el único fallo es idéntico en `develop` sin cambios.
 - **Continuación de la PR #224 (27/11/2026):** por una situación personal de Alan, la PR la continuó @Piastrellini, según lo registrado por el Coordinador/DevOps. Cambios: (1) se quitó la reserva de tablet de 600 px, porque la PR #223 ya reserva 615 px para el mismo rango y, combinadas, la de esta PR la pisaba (CLS 0,002–0,003 en tablet); (2) las imágenes de bienvenida pasaron a WebP (404 KB → 57 KB y 365 KB → 47 KB); (3) se completaron los datos pendientes de los prompts 14 a 17. Auditoría final sobre el commit `d2ca89d` (esta rama con `develop`, que incluye la #223), Lighthouse Navigation/Desktop, 3 corridas: **Performance 100**, Accessibility, Best Practices y SEO 100, FCP 0,5–0,6 s, **LCP 0,7 s**, TBT 0 ms, **CLS 0**. Suite completa en un equipo con internet: 501 specs, 0 failures. Detalle en `evidencia-dev-async/auditoria-lighthouse-pr224.md` y `evidencia-dev-async/pruebas-de-regresion-pr224.md`.
 - **Pendiente de otros roles:** `api.spec.js` y `library.spec.js` (Tester QA/JS), a quien se le avisaron los cambios en `script.spec.js` descritos en la PR #217 (confirmar con el Tester QA/JS).
+
+
+---
+
+## Corrección RC1 — Centralización del catálogo
+
+**Fecha:** 29/11/2026.
+
+**Responsable:** Coordinador/DevOps — @angelgc9107-lgtm.
+
+**Rama:** `fix/centralizacion-catalogo` → `release/segundo-parcial`.
+
+### 1. Objetivo y justificación
+
+La observación RC1 del docente identifica la existencia de
+múltiples fuentes estáticas de datos de productos en el código
+de producción:
+
+- `api/productos.json`: fuente principal del catálogo.
+- `js/data/productosIniciales.js`: catálogo local de respaldo.
+- `js/data/imagenesCatalogo.js`: mapa de imágenes por código.
+- `js/services/ServicioOfertas.js`: configuración estática
+  de productos promocionados.
+
+Para cumplir con la consigna del Segundo Parcial, se
+centralizaron los registros y atributos de los productos
+en `api/productos.json`, consumido de forma asíncrona
+mediante Fetch API.
+
+### 2. Alcance de la corrección
+
+- Centralizar los datos de los productos en una única
+  fuente estática.
+- Incorporar los atributos `imagen` y `precioAnterior`
+  al contrato de datos y al modelo `Producto`.
+- Eliminar las fuentes estáticas duplicadas.
+- Generar las ofertas dinámicamente desde el catálogo.
+- Conservar el fallback mediante caché.
+- Implementar el estado de catálogo no disponible cuando
+  falla Fetch y no existe una caché válida.
+- Mantener la política de reintentos y timeout.
+- Preservar la separación de responsabilidades.
+- Adaptar y ampliar las pruebas automatizadas.
+- Verificar que no se produzcan regresiones en los cuatro
+  flujos funcionales de la aplicación.
+
+Esta corrección actualiza las decisiones técnicas de la
+implementación original, sin modificar sus registros
+históricos de planificación y ejecución.
+
+### 3. Contrato de datos actualizado
+
+El archivo `api/productos.json` constituye la única fuente
+estática de registros y atributos del catálogo.
+
+Se conserva la estructura general del JSON, incorporando
+los atributos `imagen` y `precioAnterior`.
+
+#### Estructura de los productos
+
+| Atributo | Tipo | Validación |
+|---|---|---|
+| `codigo` | `string` | Obligatorio, no vacío y único dentro del catálogo. |
+| `nombre` | `string` | Obligatorio y no vacío. |
+| `categoria` | `string` | Obligatorio y no vacío. |
+| `descripcion` | `string` | Obligatorio y no vacío. |
+| `precio` | `number` | Número finito, mayor o igual a cero. |
+| `precioAnterior` | `number` o `null` | Número finito, mayor o igual a cero, o `null` si no corresponde. |
+| `imagen` | `string` o `null` | Ruta relativa válida dentro de `assets/images/` o `null` si no corresponde. |
+
+#### Ejemplo ilustrativo de la estructura JSON
+
+```json
+{
+  "version": 1,
+  "productos": [
+    {
+      "codigo": "MARTILLO-001",
+      "nombre": "Martillo galponero",
+      "categoria": "Herramientas manuales",
+      "descripcion": "Descripción del producto",
+      "precio": 16000,
+      "precioAnterior": 25000,
+      "imagen": "assets/images/martillo-galponero.png"
+    }
+  ]
+}
+```
+
+#### Reglas de integración
+
+- Se conservan los nueve productos originales, sus códigos y precios.
+- El modelo `Producto` valida los nuevos atributos.
+- Los métodos `toJSON()` y `fromJSON()` permiten conservar
+  los atributos durante las operaciones de persistencia.
+- Los registros anteriores que no contienen `imagen` o
+  `precioAnterior` se recuperan con dichos atributos en `null`.
+- `ServicioOfertas` considera que un producto está en oferta
+  cuando `precioAnterior` no es `null` y es mayor que `precio`.
+- El controlador utiliza los atributos del catálogo para
+  renderizar las imágenes y los precios correspondientes.
+
+No se mantienen mapas de imágenes, listas de ofertas ni
+catálogos estáticos de respaldo en el código de producción.
+
+### 4. Contrato actualizado de `apiService.js`
+
+Se conserva la función pública `cargarCatalogo(opciones?)`,
+responsable de gestionar la carga asíncrona, el manejo de
+errores, los reintentos y el fallback mediante caché.
+
+#### ResultadoCarga
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `catalogo` | `Catalogo` o `null` | Catálogo disponible o ausencia de datos válidos. |
+| `origen` | `"red"`, `"cache"` o `"ninguno"` | Origen de los datos del catálogo. |
+| `descartados` | `Array<{ indice, motivo }>` | Registros inválidos descartados durante el procesamiento. |
+| `resumen` | `{ total, porCategoria, precioMinimo, precioMaximo }` | Resumen de los productos disponibles. |
+| `error` | `ErrorApi` o `null` | Error que impidió completar la carga remota, si corresponde. |
+
+#### Orígenes posibles
+
+| Origen | Catálogo | Descripción |
+|---|---|---|
+| `red` | Instancia de `Catalogo` | Datos obtenidos correctamente mediante Fetch. |
+| `cache` | Instancia de `Catalogo` | Datos recuperados desde una carga exitosa anterior. |
+| `ninguno` | `null` | Fetch falló y no existe una caché válida. |
+
+Cuando el origen es `ninguno`, el resumen contiene:
+
+- `total`: 0.
+- `porCategoria`: objeto vacío.
+- `precioMinimo`: `null`.
+- `precioMaximo`: `null`.
+
+#### Comportamiento del servicio
+
+- Conserva las exportaciones públicas existentes.
+- Conserva las opciones de configuración de Fetch.
+- Gestiona los errores de carga mediante `ErrorApi`.
+- Mantiene los reintentos y el timeout establecidos.
+- Accede a la caché mediante `FachadaStorage`.
+- No manipula el DOM ni accede directamente a `localStorage`.
+- No importa registros estáticos de productos.
+
+El controlador interpreta el resultado de `cargarCatalogo()`
+para determinar la disponibilidad del catálogo y actualizar
+los estados de la interfaz.
+
+El origen `local` queda eliminado del contrato vigente.
+El fallback mediante caché se conserva.
+
+### 5. Estados de disponibilidad del catálogo
+
+Se mantiene la separación entre la disponibilidad del catálogo
+y el estado visual del mensaje mostrado al usuario.
+
+| Situación | Disponibilidad | Estado visual | Comportamiento de la interfaz |
+|---|---|---|---|
+| Carga en curso | `cargando` | `loading` | Indicador de carga visible y controles de búsqueda y filtrado deshabilitados. |
+| Carga exitosa mediante Fetch | `disponible` | `success` | Catálogo, ofertas y tabla de precios renderizados. Controles habilitados. |
+| Recuperación mediante caché | `disponible` | `error` (advertencia) | Datos recuperados desde la caché, controles habilitados y opción de reintentar. |
+| Error sin caché válida | `no-disponible` | `error` | Catálogo, ofertas y tabla de precios vacíos. Controles deshabilitados y opción de reintentar. |
+
+#### Comportamiento del controlador
+
+- `data-catalogo` representa el estado de disponibilidad.
+- `data-origen` identifica el origen de los datos:
+  `red`, `cache` o `ninguno`.
+- `aria-busy` permanece activo mientras se realiza la carga.
+- El botón «Reintentar» permite solicitar nuevamente el catálogo.
+- Se conserva la restricción de una única solicitud en curso.
+- La búsqueda inicial se ejecuta únicamente cuando existe
+  un catálogo disponible.
+- Ante la ausencia de un catálogo válido, se limpian los
+  resultados, las ofertas, la tabla de precios y las categorías.
+- La indisponibilidad del catálogo no elimina los productos
+  previamente incorporados al carrito.
+
+La recuperación exitosa mediante un reintento permite
+restablecer el catálogo y habilitar nuevamente los controles
+de búsqueda y filtrado.
+
+La lógica de carga y recuperación permanece en `apiService.js`,
+mientras que el controlador gestiona los estados visuales,
+los eventos y la manipulación del DOM.
+
+### 6. Matriz actualizada de errores y fallback
+
+Ante un error de carga remota, `apiService.js` intenta
+recuperar el catálogo mediante `FachadaStorage.cargarCatalogo()`.
+
+Si no existe una caché válida con productos, devuelve
+`catalogo: null` y `origen: "ninguno"`.
+
+| Escenario | Tipo de error | Reintentos | Con caché válida | Sin caché válida |
+|---|---|---|---|---|
+| Error de red | `red` | 2 | `cache` | `ninguno` |
+| Timeout | `red` | 2 | `cache` | `ninguno` |
+| HTTP 4xx | `http` | No | `cache` | `ninguno` |
+| HTTP 5xx | `http` | 2 | `cache` | `ninguno` |
+| JSON inválido | `formato` | No | `cache` | `ninguno` |
+| Estructura incorrecta | `formato` | No | `cache` | `ninguno` |
+| Catálogo vacío o sin registros válidos | `datos` | No | `cache` | `ninguno` |
+| Registros válidos e inválidos mezclados | Sin error de carga | No | `red` | `red` |
+
+#### Política de reintentos
+
+- Máximo de dos reintentos adicionales.
+- Tres intentos en total para errores recuperables.
+- Espera de 500 ms antes del primer reintento.
+- Espera de 1000 ms antes del segundo reintento.
+- Timeout de 8000 ms por intento.
+- Los errores de formato, datos inválidos y respuestas HTTP
+  4xx no generan reintentos.
+
+#### Mensajes al usuario
+
+| Escenario | Mensaje base |
+|---|---|
+| Error de red o HTTP 5xx con caché | No pudimos actualizar el catálogo. |
+| Error de red o HTTP 5xx sin caché | No pudimos conectarnos. |
+| Error HTTP 4xx | No encontramos el catálogo. |
+| Error de formato | El catálogo recibido no es válido. |
+| Error de datos | El catálogo no tiene productos disponibles. |
+
+Según el resultado de la recuperación, se agrega:
+
+- Con caché válida: «Mostramos la última versión guardada.»
+- Sin caché válida: «No hay un catálogo disponible. Intentá nuevamente más tarde.»
+
+#### Reglas del fallback mediante caché
+
+- La caché se actualiza después de una carga remota exitosa.
+- Se almacenan únicamente los registros válidos.
+- Se conservan todos los atributos de los productos,
+  incluyendo `imagen` y `precioAnterior`.
+- Las cachés corruptas, inválidas o vacías se descartan.
+- Si falla la escritura de la caché, el catálogo obtenido
+  mediante Fetch continúa disponible.
+- Se conserva la política original de caché sin vencimiento.
+- No se utiliza ningún catálogo estático adicional.
+
+#### Justificación de la modificación
+
+La eliminación del fallback estático evita la duplicación
+de registros y atributos de productos en el código de producción.
+
+Se conserva la recuperación mediante caché como mecanismo
+de respaldo, utilizando los datos obtenidos y validados
+en una carga anterior.
+
+Cuando no existe una caché válida, la aplicación informa
+la indisponibilidad del catálogo y permite reintentar
+la solicitud.
+
+### 7. Separación de responsabilidades actualizada
+
+La corrección RC1 conserva la arquitectura por capas
+y centraliza los datos del catálogo sin trasladar lógica
+de negocio al controlador.
+
+| Archivo | Responsabilidad |
+|---|---|
+| `api/productos.json` | Única fuente estática de registros y atributos de los productos. |
+| `js/api/apiService.js` | Carga asíncrona, manejo de errores, timeout, reintentos y fallback mediante caché. |
+| `js/models/Producto.js` | Validación de los atributos del producto, incluyendo `imagen` y `precioAnterior`, y serialización de datos. |
+| `js/models/Catalogo.js` | Administración de la colección de productos, búsqueda y filtrado. |
+| `js/services/ProcesadorCatalogo.js` | Validación, normalización, construcción y procesamiento de los registros recibidos mediante `map`, `filter` y `reduce`. |
+| `js/services/ServicioOfertas.js` | Generación dinámica de ofertas a partir de los atributos de los productos del catálogo. |
+| `js/services/FachadaStorage.js` | Intermediario para las operaciones de persistencia y recuperación de datos. |
+| `js/utils/storage.js` | Abstracción de Web Storage y operaciones de serialización y restauración. |
+| `js/script.js` | Orquestación de modelos y servicios, manejo de eventos, estados visuales y manipulación del DOM. |
+
+#### Reglas de arquitectura
+
+- Los registros y atributos estáticos de los productos
+  se mantienen exclusivamente en `api/productos.json`.
+- `apiService.js` concentra las solicitudes Fetch del catálogo.
+- Los modelos y servicios no manipulan el DOM.
+- `ServicioOfertas` no contiene códigos, precios ni imágenes
+  de productos predefinidos.
+- El controlador no incorpora reglas de negocio ni accede
+  directamente a Web Storage.
+- La persistencia conserva todos los atributos del producto.
+- Las funciones de procesamiento mediante `map`, `filter`
+  y `reduce` mantienen su separación respecto del controlador.
+
+#### Módulos de datos eliminados
+
+- `js/data/productosIniciales.js`.
+- `js/data/imagenesCatalogo.js`.
+
+Las responsabilidades de estos módulos quedan cubiertas
+por los datos centralizados en `api/productos.json`,
+sin incorporar nuevas fuentes estáticas duplicadas.
+
+### 8. Pruebas y criterios de aceptación de la RC1
+
+Se adaptaron las pruebas automatizadas existentes y se
+incorporaron nuevos casos para verificar el contrato
+actualizado del catálogo.
+
+#### Resultados de las pruebas automatizadas
+
+| Suite | Specs | Failures |
+|---|---:|---:|
+| `models.spec.js` | 100 | 0 |
+| `storage.spec.js` | 192 | 0 |
+| `services.spec.js` | 54 | 0 |
+| `api.spec.js` | 26 | 0 |
+| `library.spec.js` | 9 | 0 |
+| `script.spec.js` | 144 | 0 |
+| **Total** | **525** | **0** |
+
+- Resultado anterior: 501 specs, 0 failures.
+- Nuevas pruebas incorporadas: 24.
+- Resultado de regresión: 525 specs, 0 failures.
+
+#### Verificación funcional de los cuatro flujos
+
+| Flujo | Comportamiento verificado | Resultado |
+|---|---|---|
+| Búsqueda y filtrado | Búsqueda por texto, categoría y ordenamiento por precio. | PASS |
+| Carrito | Incorporación de productos, actualización de cantidades y cálculo del total. | PASS |
+| Pago y cuotas | Selección del método de pago, cálculo de recargos y cuotas. | PASS |
+| Resumen y confirmación | Generación del resumen, confirmación, numeración y persistencia del pedido. | PASS |
+
+La regresión funcional se realizó con el catálogo disponible.
+Adicionalmente, se verificó la conservación del carrito
+existente ante la indisponibilidad del catálogo.
+
+#### Criterios de aceptación de la RC1
+
+- [x] `api/productos.json` como única fuente estática de datos.
+- [x] Conservación de los nueve productos y sus precios originales.
+- [x] Incorporación de `imagen` y `precioAnterior`.
+- [x] Validación y serialización de los nuevos atributos.
+- [x] Generación dinámica de ofertas sin datos predefinidos.
+- [x] Eliminación de fuentes estáticas duplicadas.
+- [x] Carga asíncrona mediante Fetch API.
+- [x] Fallback mediante caché válida.
+- [x] Estado de catálogo no disponible ante ausencia de caché.
+- [x] Recuperación de la interfaz mediante reintento.
+- [x] Conservación de la política de reintentos y timeout.
+- [x] Compatibilidad con registros almacenados anteriormente.
+- [x] Conservación del carrito ante errores de carga.
+- [x] Separación de responsabilidades entre las capas.
+- [x] Adaptación y ampliación de las pruebas automatizadas.
+- [x] Regresión de los cuatro flujos funcionales.
+- [x] Suite completa sin pruebas fallidas.
+
+#### Documentación y evidencias
+
+- [Documentación de testing con Jasmine](../../../js/test/testing-doc.md).
+- [Pruebas automatizadas](../../../js/test/).
+- [Capturas de ejecución](../../../js/test/capturas/).
+- [README del proyecto](../../../README.md).
+
+Las métricas de cobertura V8 y las auditorías Lighthouse
+anteriores se conservan como evidencia histórica y no
+constituyen nuevas mediciones de la RC1.
