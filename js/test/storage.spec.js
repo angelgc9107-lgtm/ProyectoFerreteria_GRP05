@@ -100,11 +100,11 @@ function crearCatalogoReal() {
     return new Catalogo([
         new Producto({
             codigo: "MAR-01", nombre: "Martillo", categoria: "Herramientas manuales",
-            descripcion: "Martillo de acero", precio: 16000
+            descripcion: "Martillo de acero", precio: 16000, precioAnterior: 25000, imagen: "assets/images/martillo-galponero.png"
         }),
         new Producto({
             codigo: "PAL-01", nombre: "Pala", categoria: "Jardineria",
-            descripcion: "Pala de punta", precio: 21329.5
+            descripcion: "Pala de punta", precio: 21329.5, precioAnterior: null, imagen: "assets/images/pala-de-punta.png"
         })
     ]);
 }
@@ -815,21 +815,62 @@ describe("StorageUtil (js/utils/storage.js)", () => {
             expect(original.resumir().cantidadItems).toBe(2);
         });
 
-        it("Catalogo: guardarInstancia + cargarInstancia conserva los productos", () => {
+        it("RC1 - Catalogo: guardarInstancia + cargarInstancia conserva todos los atributos de los productos", () => {
+
             const original = crearCatalogoReal();
-            expect(StorageUtil.guardarInstancia(CLAVES.CACHE_CATALOGO, original)).toBeTrue();
-            const restaurado = StorageUtil.cargarInstancia(CLAVES.CACHE_CATALOGO, Catalogo);
+
+            expect(StorageUtil.guardarInstancia(CLAVES.CACHE_CATALOGO, original))
+                .toBeTrue();
+
+            const restaurado = StorageUtil.cargarInstancia(
+                CLAVES.CACHE_CATALOGO, Catalogo
+            );
+
             expect(restaurado instanceof Catalogo).toBeTrue();
+            expect(restaurado.obtenerProductos().length).toBe(2);
             expect(restaurado.toJSON()).toEqual(original.toJSON());
-            expect(restaurado.buscar({ texto: "pala" }).resultados.map((p) => p.codigo)).toEqual(["PAL-01"]);
+            expect(restaurado).not.toBe(original);
+
+            const martillo = restaurado.obtenerPorCodigo("MAR-01");
+            const pala = restaurado.obtenerPorCodigo("PAL-01");
+
+            expect(martillo.precioAnterior).toBe(25000);
+            expect(martillo.imagen).toBe("assets/images/martillo-galponero.png");
+
+            expect(pala.precioAnterior).toBeNull();
+            expect(pala.imagen).toBe("assets/images/pala-de-punta.png");
+
+            expect(restaurado.buscar({ texto: "pala" }).resultados.map(p => p.codigo))
+                .toEqual(["PAL-01"]);
         });
 
-        it("Producto: guardarLista + cargarLista conserva cada producto", () => {
+        it("RC1 - Producto: guardarLista + cargarLista conserva todos los atributos", () => {
+
             const productos = crearCatalogoReal().buscar({}).resultados;
-            expect(StorageUtil.guardarLista("app:test:productos", productos)).toBeTrue();
-            const restaurados = StorageUtil.cargarLista("app:test:productos", Producto);
-            expect(restaurados.every((p) => p instanceof Producto)).toBeTrue();
-            expect(restaurados.map((p) => p.toJSON())).toEqual(productos.map((p) => p.toJSON()));
+
+            expect(StorageUtil.guardarLista("app:test:productos", productos))
+                .toBeTrue();
+
+            const restaurados = StorageUtil.cargarLista(
+                "app:test:productos", Producto
+            );
+
+            expect(restaurados.length).toBe(2);
+
+            expect(restaurados.every(p => p instanceof Producto))
+                .toBeTrue();
+
+            expect(restaurados.map(p => p.toJSON()))
+                .toEqual(productos.map(p => p.toJSON()));
+
+            const martillo = restaurados.find(p => p.codigo === "MAR-01");
+            const pala = restaurados.find(p => p.codigo === "PAL-01");
+
+            expect(martillo.precioAnterior).toBe(25000);
+            expect(martillo.imagen).toBe("assets/images/martillo-galponero.png");
+
+            expect(pala.precioAnterior).toBeNull();
+            expect(pala.imagen).toBe("assets/images/pala-de-punta.png");
         });
 
         it("Pedido sin confirmar: round trip completo (cliente, productos, pago)", () => {
@@ -873,6 +914,74 @@ describe("StorageUtil (js/utils/storage.js)", () => {
             danado.cliente.correo = "no-es-un-correo";
             StorageUtil.guardar(CLAVES.PEDIDOS, [bueno, danado]);
             expect(StorageUtil.cargarLista(CLAVES.PEDIDOS, Pedido)).toEqual([]);
+        });
+
+        it("RC1 - recupera un catálogo almacenado antes de incorporar los nuevos atributos", () => {
+
+            const datosAnteriores = {
+                productos: [
+                    {
+                        codigo: "MAR-01",
+                        nombre: "Martillo",
+                        categoria: "Herramientas manuales",
+                        descripcion: "Martillo de acero",
+                        precio: 16000
+                    }
+                ]
+            };
+
+            expect(StorageUtil.guardar(CLAVES.CACHE_CATALOGO, datosAnteriores))
+                .toBeTrue();
+
+            const restaurado = StorageUtil.cargarInstancia(
+                CLAVES.CACHE_CATALOGO, Catalogo
+            );
+
+            expect(restaurado instanceof Catalogo).toBeTrue();
+            expect(restaurado.obtenerProductos().length).toBe(1);
+
+            const martillo = restaurado.obtenerPorCodigo("MAR-01");
+
+            expect(martillo.precioAnterior).toBeNull();
+            expect(martillo.imagen).toBeNull();
+
+            expect(martillo.toJSON()).toEqual({
+                ...datosAnteriores.productos[0],
+                precioAnterior: null,
+                imagen: null
+            });
+        });
+
+        it("RC1 - rechaza un catálogo almacenado con precio anterior inválido", () => {
+
+            const datos = crearCatalogoReal().toJSON();
+
+            datos.productos[0].precioAnterior = -100;
+
+            expect(StorageUtil.guardar(CLAVES.CACHE_CATALOGO, datos))
+                .toBeTrue();
+
+            const restaurado = StorageUtil.cargarInstancia(
+                CLAVES.CACHE_CATALOGO, Catalogo
+            );
+
+            expect(restaurado).toBeNull();
+        });
+
+        it("RC1 - rechaza un catálogo almacenado con una ruta de imagen inválida", () => {
+
+            const datos = crearCatalogoReal().toJSON();
+
+            datos.productos[0].imagen = "assets/images/../imagen.png";
+
+            expect(StorageUtil.guardar(CLAVES.CACHE_CATALOGO, datos))
+                .toBeTrue();
+
+            const restaurado = StorageUtil.cargarInstancia(
+                CLAVES.CACHE_CATALOGO, Catalogo
+            );
+
+            expect(restaurado).toBeNull();
         });
     });
 
