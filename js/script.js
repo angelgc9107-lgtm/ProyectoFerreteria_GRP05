@@ -13,8 +13,9 @@ import { validarCampoPedido } from "./services/ValidacionPedido.js";
 import { ServicioDialogos } from "./services/ServicioDialogos.js";
 import { cargarCatalogo } from "./api/apiService.js";
 
-// El catálogo se carga de forma asíncrona (api/productos.json, con respaldos).
-// Es null mientras se espera la primera respuesta.
+// El catálogo se carga de forma asíncrona desde api/productos.json,
+// utilizando la caché como respaldo.
+// Es null mientras se espera la primera respuesta o si no hay un catálogo disponible.
 let catalogo = null;
 let cargaCatalogoEnCurso = null;
 // Ofertas vigentes del catálogo cargado; vacío si no se pudieron calcular.
@@ -941,9 +942,10 @@ function renderizarCuotas(metodo) {
 
 // ---------------------------------------------------------------------------
 // CARGA ASÍNCRONA DEL CATÁLOGO
-// Se distinguen dos cosas: la DISPONIBILIDAD del catálogo (hay uno usable, venga
-// de la red, de la caché o del catálogo local) y el ESTADO VISUAL del mensaje
-// (loading, success o una advertencia de error si se usó un respaldo).
+// Se distingue la DISPONIBILIDAD del catálogo (cargando, disponible o
+// no disponible) del ESTADO VISUAL del mensaje (loading, success o error).
+// Los datos se obtienen desde la red o la caché.
+// Si ambas fuentes fallan, se informa el error y se permite reintentar.
 // ---------------------------------------------------------------------------
 
 /**
@@ -964,8 +966,8 @@ function habilitarControlesCatalogo(habilitar) {
 
 /**
  * Registra en el DOM el estado de disponibilidad del catálogo.
- * @param {"cargando"|"disponible"} estado Disponibilidad actual.
- * @param {string} [origen] Origen de los datos ("red", "cache" o "local").
+ * @param {"cargando"|"disponible"|"no-disponible"} estado Disponibilidad actual.
+ * @param {""|"red"|"cache"|"ninguno"} [origen] Origen de los datos.
  * @returns {void}
  */
 function marcarEstadoCatalogo(estado, origen = "") {
@@ -1003,7 +1005,7 @@ function describirCarga({ origen, error, descartados, resumen }) {
 
     const respaldo = origen === "cache"
         ? "Mostramos la última versión guardada."
-        : "Mostramos el catálogo local.";
+        : "No hay un catálogo disponible. Intentá nuevamente más tarde.";
     const pasajero = error.tipo === "red" ||
         (error.tipo === "http" && error.estado >= 500 && error.estado < 600);
     let causa;
@@ -1020,9 +1022,11 @@ function describirCarga({ origen, error, descartados, resumen }) {
 }
 
 /**
- * Carga el catálogo y actualiza la pantalla: loading, luego las tarjetas y el
- * mensaje de éxito o de advertencia. Si ya hay una carga en curso, devuelve esa
- * misma promesa (un solo pedido en vuelo). No rechaza.
+ * Carga el catálogo y actualiza la pantalla según su disponibilidad.
+ * Renderiza los productos obtenidos desde la red o la caché.
+ * Si no hay un catálogo disponible, deshabilita los filtros,
+ * informa el error y permite reintentar la carga.
+ * Si ya hay una carga en curso, devuelve esa misma promesa.
  * @returns {Promise<void>} Se resuelve cuando la pantalla quedó actualizada.
  */
 function cargarCatalogoEnPantalla() {
@@ -1046,11 +1050,33 @@ function cargarCatalogoEnPantalla() {
             });
 
             catalogo = resultado.catalogo;
+            
+            if (catalogo === null) {
+                ofertasVigentes = [];
+                elementos.resultados.replaceChildren();
+                elementos.ofertasProductos.replaceChildren();
+                elementos.tablaPreciosCuerpo.replaceChildren();
+                elementos.categoria.replaceChildren();
+                elementos.menuCategorias.replaceChildren();
+
+                habilitarControlesCatalogo(false);
+                marcarEstadoCatalogo("no-disponible", resultado.origen);
+
+                const { texto, tipo } = describirCarga(resultado);
+                mostrarMensaje(elementos.catalogoMensaje, texto, tipo);
+
+                elementos.reintentarCatalogo?.removeAttribute("hidden");
+
+                return;
+            }
+
             actualizarOfertasVigentes();
             renderizarCategorias();
+
             if ([...elementos.categoria.options].some((opcion) => opcion.value === categoriaPrevia)) {
                 elementos.categoria.value = categoriaPrevia;
             }
+
             renderizarOfertas();
             renderizarTablaPrecios();
             habilitarControlesCatalogo(true);
@@ -1066,9 +1092,21 @@ function cargarCatalogoEnPantalla() {
             }
         } catch (error) {
             console.error("No se pudo mostrar el catálogo.", error);
+
             habilitarControlesCatalogo(Boolean(catalogo));
-            marcarEstadoCatalogo(catalogo ? "disponible" : "cargando");
-            mostrarMensaje(elementos.catalogoMensaje, "No pudimos mostrar el catálogo.", "error");
+
+            if (catalogo) {
+                marcarEstadoCatalogo("disponible");
+            } else {
+                marcarEstadoCatalogo("no-disponible", "ninguno");
+            }
+
+            mostrarMensaje(
+                elementos.catalogoMensaje,
+                "No pudimos mostrar el catálogo.",
+                "error"
+            );
+
             elementos.reintentarCatalogo?.removeAttribute("hidden");
         } finally {
             cargaCatalogoEnCurso = null;
