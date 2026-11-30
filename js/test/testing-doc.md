@@ -3,11 +3,112 @@
 Proyecto FerroLab - Actividad Obligatoria N°4 y Segundo Parcial - Programación Web I
 Módulos testeados: `js/api/*.js`, `js/models/*.js`, `js/services/*.js`, `js/utils/storage.js` y `js/script.js` | Framework: Jasmine 5.10.0 (CDN)
 
-> **Actualización — RC1 y RC9 del Segundo Parcial:** mediante RC1 se centralizaron los datos del catálogo en `api/productos.json`, se eliminaron las fuentes estáticas duplicadas y se adaptaron y ampliaron las pruebas automatizadas al nuevo contrato de carga asíncrona.
+> **Actualización — RC1, RC9 y RC10 del Segundo Parcial:** mediante RC1 se centralizaron los datos del catálogo en `api/productos.json`, se eliminaron las fuentes estáticas duplicadas y se adaptaron y ampliaron las pruebas automatizadas al nuevo contrato de carga asíncrona.
 >
-> Mediante RC9 se actualiza la documentación de testing para asegurar su consistencia con el contrato vigente, que contempla exclusivamente los orígenes `red`, `cache` y `ninguno`, utilizando una caché válida como único mecanismo de respaldo.
+> Mediante RC9 se actualizó la documentación de testing para asegurar su consistencia con el contrato vigente, que contempla exclusivamente los orígenes `red`, `cache` y `ninguno`, utilizando una caché válida como único mecanismo de respaldo.
 >
-> Las pruebas, capturas, resultados de ejecución y métricas de cobertura correspondientes a las etapas anteriores se conservan como evidencia histórica y no representan nuevas verificaciones del código actualizado mediante RC1.
+> Mediante RC10 se incorporó el feedback visual de éxito en la confirmación del pedido utilizando SweetAlert2, conservando el mensaje DOM existente. Se ampliaron las pruebas de `library.spec.js` y `script.spec.js` para verificar el nuevo comportamiento y sus casos borde.
+>
+> Las pruebas, capturas, resultados de ejecución y métricas de cobertura correspondientes a las etapas anteriores se conservan como evidencia histórica. La última regresión funcional corresponde a RC10, con 533 specs y 0 failures.
+
+## Segundo Parcial — Corrección RC10: Feedback visual de confirmación (29/11/2026)
+
+### Objetivo de la corrección
+
+Resolver la observación RC10 del docente relacionada con la ausencia de un diálogo visual de éxito después de confirmar correctamente un pedido.
+
+**Observación docente:** [RC10 — Feedback visual de confirmación](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4732786296).
+
+Se incorporó el método `ServicioDialogos.mostrarExito()`, que encapsula la configuración de SweetAlert2 mediante `icon: "success"`, conservando el mensaje DOM existente y el resumen del pedido.
+
+### Alcance del testing
+
+- Configuración del diálogo visual de éxito.
+- Conservación del mensaje DOM de confirmación.
+- Visualización del número de pedido generado.
+- Personalización del botón de aceptación.
+- Espera asíncrona hasta el cierre del diálogo.
+- Respeto de la preferencia de movimiento reducido.
+- Protección contra dobles clics y confirmaciones duplicadas.
+- Ausencia del diálogo de éxito al cancelar la confirmación.
+- Manejo de errores durante la persistencia del pedido.
+- Conservación de la advertencia cuando falla el guardado del carrito vacío.
+- Manejo de la ausencia de SweetAlert2 y errores de la librería.
+- Conservación del pedido confirmado cuando falla el diálogo de éxito.
+- Regresión de los cuatro flujos principales de la aplicación.
+
+### Pruebas incorporadas en `library.spec.js`
+
+| Caso de prueba | Comportamiento verificado | Resultado |
+|---|---|---|
+| Muestra un diálogo de éxito con textos personalizados como texto plano | Configuración de `icon: "success"`, textos, estilos y botón de aceptación | PASS |
+| Permite personalizar el texto del botón de aceptación | Configuración del texto del botón | PASS |
+| Espera el cierre del diálogo de éxito antes de resolver | Comportamiento asíncrono del wrapper | PASS |
+| Respeta la preferencia de movimiento reducido en el diálogo de éxito | Configuración de accesibilidad | PASS |
+| Registra el error sin rechazar si SweetAlert2 no está disponible | Manejo de ausencia de la librería | PASS |
+| Gestiona el rechazo de fire sin afectar la operación realizada | Manejo de errores de SweetAlert2 | PASS |
+
+### Pruebas adaptadas en `script.spec.js`
+
+| Caso de prueba | Verificación incorporada mediante RC10 | Resultado |
+|---|---|---|
+| Confirmar dos veces el mismo pedido muestra un único número de pedido | Se muestran los diálogos `question` y `success` sin duplicar el pedido ni consumir números adicionales | PASS |
+| RC10 - muestra las condiciones antes de confirmar y el diálogo de éxito después | Se conserva el mensaje DOM y se muestra el diálogo visual de éxito después de confirmar la compra | PASS |
+| Si cancela, el resumen sigue pendiente y no se consume número de pedido | No se muestra el diálogo de éxito al cancelar; aparece únicamente después de confirmar correctamente | PASS |
+| RC62 - informa el error cuando falla el guardado de la secuencia | No se muestra el diálogo de éxito ante el error de persistencia; aparece después del reintento exitoso | PASS |
+
+### Pruebas nuevas en `script.spec.js`
+
+| Caso de prueba | Comportamiento verificado | Resultado |
+|---|---|---|
+| RC10 - conserva la advertencia sin mostrar éxito si falla el guardado del carrito vacío | Se conserva el pedido confirmado y la advertencia DOM, sin mostrar el diálogo de éxito | PASS |
+| RC10 - un fallo del diálogo de éxito no invalida el pedido confirmado | Se conserva el mensaje DOM, el historial, la numeración y el resultado de la compra ante un error de SweetAlert2 | PASS |
+
+### Comparación de resultados por suite
+
+| Suite | Antes de RC10 | Después de RC10 | Nuevos specs |
+|---|---:|---:|---:|
+| `models.spec.js` | 100 | 100 | 0 |
+| `storage.spec.js` | 192 | 192 | 0 |
+| `services.spec.js` | 54 | 54 | 0 |
+| `api.spec.js` | 26 | 26 | 0 |
+| `library.spec.js` | 9 | 15 | +6 |
+| `script.spec.js` | 144 | 146 | +2 |
+| **Total** | **525** | **533** | **+8** |
+
+La distribución por archivo se reconstruyó a partir de los resultados anteriores y las pruebas incorporadas durante RC10.
+
+Se incorporaron ocho nuevas pruebas automatizadas y se ampliaron cuatro pruebas existentes del controlador. Las pruebas de los modelos, almacenamiento, servicios de negocio y API no fueron modificadas.
+
+### Resultado de la regresión
+
+- **Fecha:** 29/11/2026.
+- **Herramienta:** Jasmine 5.10.0.
+- **Servidor:** HTTP local con caché HTTP deshabilitada.
+- **URL:** `http://127.0.0.1:5500/js/test/test-runner.html`.
+- **Resultado:** 533 specs, 0 failures.
+- **Estado:** PASS.
+- **Seed:** 26733.
+
+La regresión completa no presentó fallas después de incorporar las modificaciones correspondientes a RC10.
+
+### Validación funcional manual
+
+| Escenario | Resultado |
+|---|---|
+| Visualización del diálogo de confirmación de compra | PASS |
+| Visualización del diálogo de éxito después de confirmar correctamente el pedido | PASS |
+| Visualización del número de pedido en el diálogo de éxito | PASS |
+| Conservación del mensaje DOM después de cerrar el diálogo | PASS |
+| Conservación del resumen y las condiciones de pago | PASS |
+| Ausencia del diálogo de éxito al seleccionar «Seguir revisando» | PASS |
+| Conservación del resumen pendiente al cancelar la confirmación | PASS |
+
+Las pruebas manuales complementan la cobertura automatizada y permiten verificar el funcionamiento del diálogo con SweetAlert2 real.
+
+Las evidencias correspondientes se encuentran en la sección [Capturas de Pantalla](#capturas-de-pantalla) y en la [documentación de la librería externa](../../docs/07-librerias/libreria-doc.md).
+
+No se realizó una nueva medición de cobertura V8 durante RC10. Las métricas de las etapas anteriores se conservan como evidencia histórica.
 
 ## Segundo Parcial — Corrección RC1: Centralización del catálogo (28/11/2026)
 
@@ -353,16 +454,9 @@ Requiere conexión a internet: Jasmine se carga desde `cdnjs.cloudflare.com` y `
   no existe una caché válida, junto con las pruebas de recuperación
   de la interfaz mediante reintento.
 
-- **`library.spec.js`**: verifica el contrato de `ServicioDialogos`,
-  su configuración, confirmación, cancelación, accesibilidad,
-  gestión del foco y manejo de errores de SweetAlert2.
-  Esta suite no fue modificada durante la RC1.
+- **`library.spec.js`**: verifica el contrato de `ServicioDialogos`, su configuración, confirmación, cancelación, accesibilidad, gestión del foco y manejo de errores de SweetAlert2. Esta suite no fue modificada durante RC1. Mediante RC10 se incorporaron seis pruebas adicionales para verificar el contrato de `mostrarExito()`, su configuración, personalización, espera asíncrona, preferencia de movimiento reducido y manejo de errores, alcanzando un total de 15 specs.
 
-- **`script.spec.js`**: verifica el controlador mediante eventos
-  y manipulación del DOM sobre una copia de `index.html` cargada
-  en un iframe del mismo origen. La RC1 verifica la correspondencia
-  entre los productos de `api/productos.json` y los elementos
-  renderizados, incluyendo imágenes, ofertas y tabla de precios.
+- **`script.spec.js`**: verifica el controlador mediante eventos y manipulación del DOM sobre una copia de `index.html` cargada en un iframe del mismo origen. RC1 verifica la correspondencia entre los productos de `api/productos.json` y los elementos renderizados, incluyendo imágenes, ofertas y tabla de precios. RC10 amplía la cobertura de la confirmación del pedido, verificando el diálogo visual de éxito, la conservación del mensaje DOM, la protección contra confirmaciones duplicadas, la cancelación y los errores de persistencia y de SweetAlert2. La suite alcanza un total de 146 specs.
 
   Para mantener el aislamiento de las pruebas, se guardan, eliminan
   y restauran los valores originales de las siguientes claves:
@@ -378,10 +472,7 @@ Requiere conexión a internet: Jasmine se carga desde `cdnjs.cloudflare.com` y `
 ---
 
 ## Suites de Tests
-> Las siguientes tablas corresponden al historial de la cuarta entrega.
-> Se conservan como evidencia de esa etapa. La distribución actualizada
-> de las pruebas y los cambios introducidos por la RC1 se documentan
-> al comienzo de este archivo.
+> Las siguientes tablas corresponden al historial de la cuarta entrega. Se conservan como evidencia de esa etapa. La distribución actualizada de las pruebas y los cambios introducidos mediante RC1 y RC10 del Segundo Parcial se documentan al comienzo de este archivo.
 
 ### `models.spec.js` (89 specs)
 
@@ -637,14 +728,44 @@ La pérdida de foco no invalida el resumen del pedido, mientras que la modificac
 El mensaje de cancelación se presenta en la región visible `#pago-mensaje`, verificando su visibilidad y accesibilidad. Se conserva el carrito, las condiciones de pago y la posibilidad de retomar el proceso de compra.
 Se verificó la compatibilidad entre las correcciones RC59, RC60 y RC61 dentro del flujo de confirmación del pedido.
 
+#### Actualización de trazabilidad — RC10 del Segundo Parcial
+
+Mediante RC10 se amplió el feedback visual del flujo de confirmación del pedido, incorporando un diálogo de éxito mediante SweetAlert2 sin reemplazar el mensaje DOM existente.
+
+**Implementación actualizada:**
+
+- `js/script.js`
+- `js/services/ServicioDialogos.js`
+
+**Pruebas:**
+
+- `js/test/library.spec.js`
+- `js/test/script.spec.js`
+
+| Decisión o estado del flujo | Comportamiento verificado | Resultado |
+|---|---|---|
+| Confirmación exitosa del pedido | Visualización del diálogo con `icon: "success"` | PASS |
+| Confirmación exitosa del pedido | Conservación del mensaje DOM y el número de pedido | PASS |
+| Cancelación de la confirmación | No se muestra el diálogo de éxito y se conserva el pedido pendiente | PASS |
+| Confirmación repetida | Se genera un único pedido y no se duplica la numeración | PASS |
+| Error de persistencia de la secuencia | Se informa el error sin mostrar el diálogo de éxito | PASS |
+| Reintento exitoso | Se confirma el pedido y se muestra el diálogo de éxito | PASS |
+| Error al guardar el carrito vacío | Se conserva la advertencia DOM sin mostrar el diálogo de éxito | PASS |
+| SweetAlert2 no disponible | Se conserva el comportamiento funcional y se registra el error | PASS |
+| Fallo del diálogo de éxito | Se conserva el pedido confirmado y su mensaje DOM | PASS |
+
+El controlador mantiene sus responsabilidades de orquestación, manejo de eventos y manipulación del DOM. La configuración de SweetAlert2 permanece encapsulada en `ServicioDialogos`, sin modificar los modelos ni las reglas de negocio.
+
+La función `ejecutarConConfirmacion()` espera la ejecución de la acción mediante `await accion()`, manteniendo la protección contra confirmaciones duplicadas durante el flujo asíncrono.
+
+**Resultado de regresión completa RC10:** 533 specs, 0 failures.
+
 
 ---
 
 ## Métricas de Cobertura
 
-> Las métricas de esta sección corresponden a la cuarta entrega.
-> Se conservan como evidencia histórica y no representan la
-> cobertura del código actualizado mediante la RC1 del Segundo Parcial.
+> Las métricas de esta sección corresponden a la cuarta entrega. Se conservan como evidencia histórica y no representan la cobertura del código actualizado mediante RC1 y RC10 del Segundo Parcial. Durante estas correcciones no se realizó una nueva medición de cobertura V8.
 
 Corrida completa de `test-runner.html`: **451 specs, 0 failures** (ver «Estado de la corrida»).
 
@@ -728,6 +849,36 @@ Esta sección declara qué se usó realmente, para que la documentación no diga
 ---
 
 ## Capturas de Pantalla
+
+### Evidencias de la corrección RC10 — Segundo Parcial
+
+El 29/11/2026 se ejecutó la suite completa de Jasmine 5.10.0 después de incorporar el diálogo visual de éxito, actualizar las pruebas existentes y agregar ocho nuevos specs.
+
+- **Herramienta:** Jasmine 5.10.0.
+- **Servidor:** HTTP local con caché HTTP deshabilitada.
+- **URL:** `http://127.0.0.1:5500/js/test/test-runner.html`.
+- **Resultado:** 533 specs, 0 failures.
+- **Estado:** PASS.
+
+![Regresión completa RC10](./capturas/captura-rc10-runner-completo.png)
+
+*Regresión funcional completa después de incorporar el feedback visual de éxito.*
+
+#### Evidencias funcionales de SweetAlert2
+
+![RC10 - Diálogo visual de éxito](../../docs/07-librerias/screenshots/06-rc10-dialogo-exito.png)
+
+*Visualización del diálogo de éxito con el número de pedido y el botón de aceptación.*
+
+![RC10 - Pedido confirmado después de cerrar el diálogo](../../docs/07-librerias/screenshots/07-rc10-pedido-confirmado.png)
+
+*Conservación del mensaje DOM de éxito y del resumen del pedido.*
+
+![RC10 - Diálogo visual de éxito en resolución móvil](../../docs/07-librerias/screenshots/08-rc10-dialogo-exito-movil.png)
+
+*Evidencia complementaria del diálogo visual de éxito en resolución móvil.*
+
+La documentación específica de SweetAlert2 se encuentra en [libreria-doc.md](../../docs/07-librerias/libreria-doc.md).
 
 ### Evidencias de la corrección RC9 — Segundo Parcial
 
@@ -856,6 +1007,15 @@ Además, el aislamiento del storage entre tests (guardar, borrar y restaurar las
 
 La eliminación del fallback estático constituye una decisión técnica adoptada mediante RC1 para mantener `api/productos.json` como única fuente estática de datos del catálogo. El contrato vigente contempla exclusivamente los orígenes `red`, `cache` y `ninguno`, sin recurrir a fuentes estáticas alternativas. Mediante RC9 se asegura la consistencia documental de este comportamiento.
 
+### Limitaciones correspondientes a RC10 del Segundo Parcial
+
+- Las nuevas pruebas automatizadas del diálogo de éxito utilizan dobles de SweetAlert2 para verificar su configuración, comportamiento asíncrono y manejo de errores.
+- La visualización del nuevo diálogo con SweetAlert2 real se verificó mediante pruebas funcionales manuales.
+- Las capturas en resolución móvil constituyen evidencia visual complementaria y no representan una auditoría completa de compatibilidad entre navegadores.
+- No se realizó una nueva medición de cobertura V8. Los porcentajes históricos no representan la cobertura del código actualizado mediante RC10.
+- Si el pedido se confirma, pero falla el guardado del carrito vacío, se conserva la advertencia DOM existente sin mostrar el diálogo de éxito.
+- Si SweetAlert2 no está disponible o falla durante la visualización del diálogo de éxito, el pedido confirmado y el mensaje DOM se conservan, registrando el error en consola.
+
 ---
 
 ## Historial: tercera entrega
@@ -886,13 +1046,14 @@ La suite de la tercera entrega (143 tests sobre funciones con `prompt()` y `aler
 
 ---
 
-**Última Actualización:** 29/11/2026 — Correcciones RC1 y RC9 del Segundo Parcial.
+**Última Actualización:** 29/11/2026 — Correcciones RC1, RC9 y RC10 del Segundo Parcial.
 
 - **RC1:** centralización del catálogo, eliminación de fuentes estáticas duplicadas, adaptación y ampliación de las pruebas automatizadas y regresión funcional completa.
 - **RC9:** actualización de la documentación de testing conforme al contrato vigente del catálogo, contextualización de las referencias históricas y consistencia documental de los escenarios de carga, recuperación y disponibilidad del catálogo.
+- **RC10:** incorporación del diálogo visual de éxito mediante SweetAlert2, conservación del mensaje DOM, ampliación de las pruebas del wrapper y del controlador, validación funcional manual y regresión completa de 533 specs, 0 failures.
 
 **Tester/QA Engineer:** Alan Diaz (@alandox1)
 
 **Tester QA/JS - Segundo Parcial:** @LuchoBarrionuevo13
 
-**Responsable de las correcciones RC1 y RC9 — Coordinador/DevOps - Segundo Parcial:** @angelgc9107-lgtm
+**Responsable de las correcciones RC1, RC9 y RC10 — Coordinador/DevOps - Segundo Parcial:** @angelgc9107-lgtm

@@ -1,5 +1,6 @@
 /**
- * Contrato del wrapper de SweetAlert2 y navegación del diálogo real.
+ * Contrato del wrapper de SweetAlert2, diálogos de confirmación,
+ * feedback visual de éxito (RC10) y navegación del diálogo real.
  * Los flujos del controlador se mantienen en script.spec.js.
  */
 import { ServicioDialogos } from "../services/ServicioDialogos.js";
@@ -196,5 +197,114 @@ describe("ServicioDialogos - librería externa", function () {
             "No se pudo mostrar el diálogo de confirmación; la acción continúa sin confirmación.",
             error
         );
+    });
+
+    describe("mostrarExito - RC10", function () {
+
+        it("muestra un diálogo de éxito con textos personalizados como texto plano", async function () {
+            const titulo = "¡Pedido confirmado!";
+            const texto = "Tu pedido FL-20261129-0001 se realizó correctamente.";
+
+            await ServicioDialogos.mostrarExito({ titulo, texto });
+
+            expect(fire).toHaveBeenCalledTimes(1);
+            expect(fire).toHaveBeenCalledWith(jasmine.objectContaining({
+                titleText: titulo,
+                text: texto,
+                icon: "success",
+                showConfirmButton: true,
+                showCancelButton: false,
+                confirmButtonText: "Aceptar",
+                buttonsStyling: false,
+                target: "body"
+            }));
+
+            const opciones = fire.calls.mostRecent().args[0];
+            expect(opciones.title).toBeUndefined();
+            expect(opciones.html).toBeUndefined();
+            expect(opciones.customClass.confirmButton).toContain("--confirmar");
+        });
+
+        it("permite personalizar el texto del botón de aceptación", async function () {
+            await ServicioDialogos.mostrarExito({
+                titulo: "Pedido confirmado",
+                textoConfirmar: "Continuar"
+            });
+
+            expect(fire).toHaveBeenCalledWith(jasmine.objectContaining({
+                icon: "success",
+                confirmButtonText: "Continuar",
+                text: ""
+            }));
+        });
+
+        it("espera el cierre del diálogo de éxito antes de resolver", async function () {
+            let responder;
+            fire.and.returnValue(new Promise((resolve) => {
+                responder = resolve;
+            }));
+
+            let terminado = false;
+
+            const resultado = ServicioDialogos.mostrarExito({
+                titulo: "Pedido confirmado"
+            }).then(() => {
+                terminado = true;
+            });
+
+            await Promise.resolve();
+            expect(terminado).toBeFalse();
+
+            responder({ isConfirmed: true });
+            await resultado;
+
+            expect(terminado).toBeTrue();
+        });
+
+        it("respeta la preferencia de movimiento reducido en el diálogo de éxito", async function () {
+            spyOn(globalThis, "matchMedia").and.returnValue({ matches: true });
+
+            await ServicioDialogos.mostrarExito({
+                titulo: "Pedido confirmado"
+            });
+
+            const opciones = fire.calls.mostRecent().args[0];
+
+            expect(globalThis.matchMedia).toHaveBeenCalledWith(
+                "(prefers-reduced-motion: reduce)"
+            );
+            expect(opciones.showClass.popup).toBe("");
+            expect(opciones.hideClass.popup).toBe("");
+        });
+
+        it("registra el error sin rechazar si SweetAlert2 no está disponible", async function () {
+            const registro = spyOn(console, "error");
+            globalThis.Swal = {};
+
+            expect(await ServicioDialogos.mostrarExito({
+                titulo: "Pedido confirmado"
+            })).toBeUndefined();
+
+            expect(fire).not.toHaveBeenCalled();
+            expect(registro).toHaveBeenCalledWith(
+                "SweetAlert2 no está disponible: no se pudo mostrar el diálogo de éxito."
+            );
+        });
+
+        it("gestiona el rechazo de fire sin afectar la operación realizada", async function () {
+            const error = new Error("falla de SweetAlert2");
+            const registro = spyOn(console, "error");
+
+            fire.and.rejectWith(error);
+
+            expect(await ServicioDialogos.mostrarExito({
+                titulo: "Pedido confirmado"
+            })).toBeUndefined();
+
+            expect(registro).toHaveBeenCalledWith(
+                "No se pudo mostrar el diálogo de éxito.",
+                error
+            );
+        });
     });
 });

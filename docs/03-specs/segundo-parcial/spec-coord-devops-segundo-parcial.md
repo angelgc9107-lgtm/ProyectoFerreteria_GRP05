@@ -4,11 +4,13 @@
 **Se traza contra:** `plan.md` — consigna del Segundo Parcial, secciones 2.1, 2.2, 3, 4.1 a 4.4, 5, 6 y 7; especificaciones de los roles participantes.  
 **Entrega:** Segundo Parcial — FerroLab
 
-> **Actualización — RC1 y RC9 del Segundo Parcial:** mediante RC1 se centralizaron los datos del catálogo en `api/productos.json`, se eliminaron las fuentes estáticas duplicadas y se estableció la caché como único mecanismo de respaldo.
+> **Actualización — RC1, RC9 y RC10 del Segundo Parcial:** mediante RC1 se centralizaron los datos del catálogo en `api/productos.json`, se eliminaron las fuentes estáticas duplicadas y se estableció la caché como único mecanismo de respaldo.
 >
-> Mediante RC9 se actualizan los criterios técnicos de coordinación, revisión y aprobación para asegurar su consistencia con el contrato vigente del catálogo, cuyos orígenes posibles son `red`, `cache` y `ninguno`.
+> Mediante RC9 se actualizaron los criterios técnicos de coordinación, revisión y aprobación para asegurar su consistencia con el contrato vigente del catálogo, cuyos orígenes posibles son `red`, `cache` y `ninguno`.
 >
-> Los prompts originales y los hallazgos de las code reviews anteriores a RC1 se conservan como evidencia histórica, sin modificar su contenido ni las condiciones originales de revisión.
+> Mediante RC10 se amplió la integración de SweetAlert2 para incorporar el feedback visual de éxito después de confirmar correctamente un pedido, conservando el mensaje DOM existente y ampliando la cobertura de las pruebas automatizadas. La corrección se encuentra vinculada a la [Issue #236](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/236).
+>
+> Los prompts originales y los hallazgos de las code reviews anteriores a estas correcciones se conservan como evidencia histórica, sin modificar su contenido ni las condiciones originales de revisión.
 
 ## BEFORE
 
@@ -121,6 +123,12 @@ Selección e integración mediante CDN de al menos una librería externa de Java
 - [X] Se justifica la decisión de implementar o no un módulo wrapper y se incorpora cuando resulte necesario.
 - [X] La librería funciona en al menos dos puntos diferentes de la aplicación.
 - [X] La funcionalidad incorporada mejora la experiencia del usuario y mantiene la consistencia visual con FerroLab.
+- [X] Mediante RC10 se incorpora un diálogo visual de éxito después de confirmar correctamente el pedido, utilizando `ServicioDialogos.mostrarExito()` y `Swal.fire()` con `icon: "success"`.
+- [X] Se conserva el mensaje DOM existente, el número de pedido generado y el resumen de la operación.
+- [X] Se mantiene la configuración de SweetAlert2 encapsulada en `ServicioDialogos`, sin realizar llamadas directas a `Swal.fire()` desde el controlador.
+- [X] Se mantiene la protección contra confirmaciones duplicadas durante la ejecución asíncrona del flujo de confirmación.
+- [X] Se conserva el tratamiento de errores de persistencia y se gestionan los errores del diálogo de éxito sin invalidar el pedido confirmado.
+- [X] Se documenta la ampliación de la integración de SweetAlert2 mediante RC10, incluyendo el contrato del wrapper, los ejemplos de uso y las evidencias visuales.
 - [X] No se incorpora lógica de negocio dentro de `js/script.js` ni se duplican responsabilidades del dominio.
 - [X] No se introducen incompatibilidades con Bootstrap o los módulos existentes ni regresiones en los cuatro flujos.
 - [X] `libreria-doc.md` contiene nombre, versión, propósito, beneficios, justificación técnica, instalación e integración, ejemplos de uso y enlaces a la documentación oficial.
@@ -179,6 +187,11 @@ Implementación de las suites de Jasmine para Fetch y la librería externa, actu
 - [X] Se mantiene o mejora la cobertura de testing y se verifica que no se introduzcan regresiones en las pruebas existentes.
 - [X] Se documentan los resultados reales de ejecución, incluyendo la cantidad de tests exitosos y fallidos, diferenciando las evidencias históricas de las correspondientes al contrato actualizado mediante RC1.
 - [X] Se documenta la regresión posterior a RC1, con un resultado de 525 specs y 0 failures, en `js/test/testing-doc.md`.
+- [X] Mediante RC10 se incorporan seis nuevas pruebas en `library.spec.js` para verificar la configuración, personalización, comportamiento asíncrono, preferencia de movimiento reducido y manejo de errores de `ServicioDialogos.mostrarExito()`.
+- [X] Se adaptan cuatro pruebas existentes de `script.spec.js` y se incorporan dos nuevas pruebas para verificar la integración del diálogo de éxito, la conservación del mensaje DOM, la cancelación, las confirmaciones duplicadas y el manejo de errores.
+- [X] Se ejecuta la regresión completa posterior a RC10, alcanzando un resultado de 533 specs y 0 failures, sin detectar fallas en los cuatro flujos principales.
+- [X] Se documentan los resultados y las evidencias correspondientes a RC10 en `js/test/testing-doc.md`, diferenciándolos de las ejecuciones anteriores.
+- [X] Se conservan las métricas históricas de cobertura V8, sin atribuirlas al código actualizado mediante RC10.
 
 #### Criterios de revisión y aprobación — Lighthouse
 
@@ -263,6 +276,9 @@ Se conservarán los prompts originales utilizados en cada code review, junto con
 ## Decisiones de coordinación y arquitectura
 
 - **Separación de responsabilidades:** `js/script.js` conserva exclusivamente eventos, DOM y orquestación; las reglas de negocio se encuentran encapsuladas en los modelos y servicios correspondientes, la persistencia se gestiona mediante `FachadaStorage` y `js/utils/storage.js`, y el consumo asíncrono se encuentra encapsulado en `js/api/apiService.js`. La integración de la librería externa mantiene su encapsulamiento mediante `ServicioDialogos`.
+- **Feedback visual de confirmación (RC10):** `ServicioDialogos.mostrarExito()` encapsula la configuración del diálogo visual de éxito de SweetAlert2. El controlador solicita su visualización después de confirmar correctamente el pedido y guardar el carrito vacío, conservando el mensaje DOM existente y sin incorporar nuevas reglas de negocio.
+- **Asincronía y protección contra confirmaciones duplicadas (RC10):** `ejecutarConConfirmacion()` espera la ejecución de la acción mediante `await accion()`, manteniendo la protección contra acciones duplicadas hasta que finaliza el flujo asíncrono, incluido el cierre del diálogo de éxito cuando corresponde.
+- **Manejo de errores de SweetAlert2 (RC10):** la ausencia o el fallo de la librería durante la visualización del diálogo de éxito no invalida el pedido confirmado. Si falla el guardado del carrito vacío, se conserva la advertencia DOM existente sin mostrar el diálogo de éxito.
 - **Centralización del catálogo:** `api/productos.json` constituye la única fuente estática de registros y atributos de los productos, incluyendo `imagen` y `precioAnterior`. Se eliminan las fuentes estáticas duplicadas conforme a RC1.
 - **Estrategia de recuperación:** la carga asíncrona prioriza la obtención de datos mediante Fetch y utiliza una caché válida como único mecanismo de respaldo. Si ambas alternativas fallan, el resultado contiene `catalogo: null` y `origen: "ninguno"`.
 - **Disponibilidad del catálogo:** se contemplan los estados `cargando`, `disponible` y `no-disponible`. Ante la indisponibilidad del catálogo, se deshabilitan los controles de búsqueda y filtrado, se conserva el carrito existente y se permite reintentar la carga.
@@ -435,11 +451,13 @@ Pendiente al finalizar.
 | [RC2 — Título incorrecto de la PR #224 en changelog.md](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606340) | [ISSUE #230](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/230) | Coordinador/DevOps | Baja | [PR 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Resuelto. Se corrigió el título de la PR. |
 | [RC3 — Rama incorrecta de la PR #211 en changelog.md](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606342) | [ISSUE #230](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/230) | Coordinador/DevOps | Media | [PR 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Resuelto. Se corrigió la referencia a la rama correspondiente. |
 | [RC4 — Título incorrecto de la PR #216 en changelog.md](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606344) | [ISSUE #230](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/230) | Coordinador/DevOps | Baja | [PR 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Resuelto. Se corrigió el título de la PR. |
-| [RC5 — Título incorrecto de la PR #219 en changelog.md](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606352) | [ISSUE #230](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/230) | Coordinador/DevOps | Baja | [PR 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Resuelto. Se corrigió el título de la PR. |
+| [RC5 — Título incorrecto de la PR #219 en changelog.md](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606352) | [ISSUE #230](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/230) | Coordinador/DevOps | Baja | [PR 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Resuelto. Se corrigió el título de la PR. |
 | [RC6 — Título incorrecto de la PR #221 en changelog.md](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606357) | [ISSUE #230](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/230) | Coordinador/DevOps | Baja | [PR 231](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/231) | Resuelto. Se corrigió el título de la PR. |
-| [RC7 — Estado y asignación desactualizados de la Issue #213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606363) | [ISSUE #232](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/232) | Coordinador/DevOps | Media | [PR 233](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/233) | Corrección documental preparada. Pendiente de validación. |
-| [RC8 — Evidencias adicionales sin formato ni ubicación de Test Case](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728632969) | [ISSUE #232](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/232) | Coordinador/DevOps | Media | [PR 233](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/233) | Se formalizaron TC-14 y TC-15 y se reorganizaron sus evidencias. Pendiente de validación. |
+| [RC7 — Estado y asignación desactualizados de la Issue #213](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728606363) | [ISSUE #232](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/232) | Coordinador/DevOps | Media | [PR 233](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/233) | Corrección documental preparada. Resuelto. |
+| [RC8 — Evidencias adicionales sin formato ni ubicación de Test Case](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4728632969) | [ISSUE #232](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/232) | Coordinador/DevOps | Media | [PR 233](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/233) | Se formalizaron TC-14 y TC-15 y se reorganizaron sus evidencias. Resuelto. |
 | [RC9 — Inconsistencias documentales residuales de RC1](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4732768343) | [ISSUE #234](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/234) | Coordinador/DevOps | Media | [PR 235](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/235) | Resuelto. Actualización de los specs de Fetch y Coordinador/DevOps, documentación de Jasmine y verificación de las evidencias de regresión. |
+| [RC10 — Feedback visual de confirmación](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4732786296) | [ISSUE #236](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/236) | Coordinador/DevOps | Media | [PR 237](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/237) | Corrección implementada y validada. Se incorporó el diálogo visual de éxito mediante SweetAlert2, conservando el mensaje DOM existente. Regresión Jasmine: 533 specs, 0 failures. Implementación, pruebas y evidencias documentadas en el [spec de Librerías Externas](./spec-dev-libreria-externa.md), [libreria-doc.md](../../07-librerias/libreria-doc.md) y [testing-doc.md](../../../js/test/testing-doc.md). resuelto. |
+
 
 ### Reasignaciones de responsabilidades y contingencias
 

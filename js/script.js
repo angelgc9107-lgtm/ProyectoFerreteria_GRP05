@@ -579,7 +579,7 @@ function cancelarPago() {
     mostrarMensaje(elementos.carritoMensaje, "Pago cancelado. El carrito se conserva.", "info");
 }
 
-function confirmarPedido() {
+async function confirmarPedido() {
     if (!pedidoPendiente) {
         mostrarMensaje(elementos.pedidoMensaje, "Revisa los datos y genera el resumen antes de confirmar.", "error");
         return;
@@ -600,11 +600,17 @@ function confirmarPedido() {
         pedidoPendiente = null;
         renderizarCarrito();
         elementos.seccionPago.hidden = true;
-        mostrarMensaje(elementos.pedidoMensaje,carritoGuardado
+        mostrarMensaje(elementos.pedidoMensaje, carritoGuardado
                 ? "La operacion se realizo correctamente."
                 : "Pedido confirmado, pero no se pudo guardar el carrito vacío. Los productos podrían reaparecer al recargar.",
             carritoGuardado ? "success" : "error"
         );
+        if (carritoGuardado) {
+            await ServicioDialogos.mostrarExito({
+                titulo: "¡Pedido confirmado!",
+                texto: `Tu pedido ${numero} se realizó correctamente.`
+            });
+        }
 
         } catch (error) {
             if (!(error instanceof TypeError ||
@@ -635,7 +641,7 @@ function cancelarPedido() {
  * Mientras hay un diálogo abierto ignora nuevos pedidos, para que un doble clic
  * no ejecute la misma acción dos veces.
  * @param {object} opciones - Opciones de ServicioDialogos.confirmar().
- * @param {() => void} accion - Se ejecuta si el usuario confirma.
+ * @param {() => (void | Promise<void>)} accion - Se ejecuta si el usuario confirma.
  * @returns {Promise<boolean>} true si la acción se ejecutó.
  */
 async function ejecutarConConfirmacion(opciones, accion) {
@@ -644,7 +650,7 @@ async function ejecutarConConfirmacion(opciones, accion) {
 
     try {
         if (!(await ServicioDialogos.confirmar(opciones))) return false;
-        accion();
+        await accion();
         return true;
     } finally {
         confirmacionEnCurso = false;
@@ -690,7 +696,7 @@ async function solicitarEliminacionCarrito(boton) {
  */
 async function solicitarConfirmacionPedido(boton) {
     if (!pedidoPendiente) {
-        confirmarPedido();
+        await confirmarPedido();
         return;
     }
 
