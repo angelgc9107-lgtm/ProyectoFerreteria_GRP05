@@ -140,5 +140,65 @@ export const ServicioDialogos = Object.freeze({
             console.error("No se pudo mostrar el diálogo de confirmación; la acción continúa sin confirmación.", error);
             return true;
         }
+    },
+    /**
+     * Muestra un diálogo visual de éxito.
+     * Si SweetAlert2 no está disponible o falla, registra el error
+     * sin afectar el resultado de la operación realizada.
+     * @param {object} opciones
+     * @param {string} opciones.titulo - Título del diálogo.
+     * @param {string} [opciones.texto] - Mensaje de éxito.
+     * @param {string} [opciones.textoConfirmar] - Texto del botón.
+     * @returns {Promise<void>}
+     */
+    async mostrarExito({
+        titulo,
+        texto = "",
+        textoConfirmar = "Aceptar"
+    } = {}) {
+        const swal = obtenerSwal();
+
+        if (!swal) {
+            console.error("SweetAlert2 no está disponible: no se pudo mostrar el diálogo de éxito.");
+            return;
+        }
+
+        try {
+            const opciones = {
+                titleText: titulo,
+                text: texto,
+                icon: "success",
+                showConfirmButton: true,
+                showCancelButton: false,
+                confirmButtonText: textoConfirmar,
+                allowEscapeKey: true,
+                stopKeydownPropagation: true,
+                returnFocus: true,
+                buttonsStyling: false,
+                customClass: {
+                    ...CLASES,
+                    confirmButton: BOTON_CONFIRMAR
+                },
+                target: "body"
+            };
+
+            if (prefiereMenosMovimiento()) {
+                opciones.showClass = {
+                    popup: "",
+                    backdrop: "swal2-backdrop-show",
+                    icon: ""
+                };
+
+                opciones.hideClass = {
+                    popup: "",
+                    backdrop: "swal2-backdrop-hide",
+                    icon: ""
+                };
+            }
+
+            await swal.fire(opciones);
+        } catch (error) {
+            console.error("No se pudo mostrar el diálogo de éxito.", error);
+        }
     }
 });

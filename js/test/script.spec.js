@@ -769,7 +769,7 @@ describe("Controlador - Flujo 1: búsqueda y filtrado", function () {
         expect(codigosVisibles()).toEqual(["PALA-001"]);
         clic(q('nav [data-categoria=""]'));
         expect(codigosVisibles().length).toBe(9);
-        
+
     });
 
     it("recupera los resultados al corregir una búsqueda sin coincidencias", function () {
@@ -1110,7 +1110,7 @@ describe("Controlador - Flujo 4: confirmación del pedido", function () {
     beforeEach(function () {
         irAConfirmacion();
     });
-    
+
     // RC22 y RC59 - Validación individual durante la edición.
     it("RC59 - valida los campos del cliente durante input", function () {
         const casos = [
@@ -1474,7 +1474,7 @@ describe("Controlador - Flujo 4: confirmación del pedido", function () {
         expect(qa("#form-pedido .is-valid").length).toBe(0);
 
         expect(cantidadEnCarrito("GUANTES-001")).toBe("1");
-        
+
         enviar("#form-pago");
 
         expect(q("#confirmacion").hidden).toBeFalse();
@@ -1662,6 +1662,13 @@ describe("Controlador - RC62: persistencia de pedidos", function () {
         expect(texto("#pedido-mensaje"))
             .toBe("No se pudo guardar la secuencia del pedido.");
 
+        // RC10 - No debe mostrarse el diálogo de éxito si falla la confirmación.
+        expect(dobleSwal.llamadas.length).toBe(1);
+
+        expect(dobleSwal.llamadas.some(
+            opciones => opciones.icon === "success"
+        )).toBeFalse();
+
         expect(win.localStorage.getItem(CLAVE_SECUENCIA))
             .toBeNull();
 
@@ -1684,6 +1691,10 @@ describe("Controlador - RC62: persistencia de pedidos", function () {
         expect(JSON.parse(
             win.localStorage.getItem(CLAVE_SECUENCIA)
         )).toBe(2);
+
+        // RC10 - El diálogo de éxito aparece después del reintento exitoso.
+        expect(dobleSwal.llamadas.map(opciones => opciones.icon))
+            .toEqual(["question", "question", "success"]);
     });
 
 
@@ -1942,11 +1953,27 @@ describe("Controlador - casos borde", function () {
         it("confirmar dos veces el mismo pedido muestra un único número de pedido", async function () {
             llegarAlResumen();
             const boton = q('[data-action="confirmar-pedido"]');
+
             clic(boton);
             await clicYEsperar(boton);
-            expect(dobleSwal.llamadas.length).toBe(1);
-            expect(texto("#resumen-pedido")).toMatch(/^Pedido confirmado: FL-\d+-0001/);
+
+            expect(dobleSwal.llamadas.length).toBe(2);
+
+            expect(dobleSwal.llamadas.map(opciones => opciones.icon))
+                .toEqual(["question", "success"]);
+
+            expect(texto("#resumen-pedido"))
+                .toMatch(/^Pedido confirmado: FL-\d+-0001/);
+
             expect(texto("#contador-carrito")).toBe("0");
+
+            expect(JSON.parse(
+                win.localStorage.getItem("app:pedidos:historial")
+            ).length).toBe(1);
+
+            expect(JSON.parse(
+                win.localStorage.getItem("app:pedidos:secuencia")
+            )).toBe(2);
         });
 
         it("cancelar dos veces el pedido no cambia el estado", async function () {
@@ -1975,18 +2002,18 @@ describe("Controlador - casos borde", function () {
                 throw new win.DOMException("Cuota excedida", "QuotaExceededError");
             };
         });
-        
+
         afterEach(function () {
             win.Storage.prototype.setItem = setItemOriginal;
         });
-        
+
         it("sigue funcionando si guardar en localStorage falla por cuota y avisa al usuario", function () {
             agregarAlCarrito("GUANTES-001");
             expect(texto("#contador-carrito")).toBe("1");
             expect(cantidadEnCarrito("GUANTES-001")).toBe("1");
             expect(texto("#carrito-mensaje")).toMatch(/no pudo guardarse/);
         });
-        
+
         it("RC62 - impide confirmar una compra cuando el storage rechaza las escrituras", async function () {
             llegarAlResumen();
             await clicYEsperar(q('[data-action="confirmar-pedido"]'));
@@ -2009,7 +2036,7 @@ describe("Controlador - casos borde", function () {
 
             expect(win.localStorage.getItem("app:pedidos:historial"))
                 .toBeNull();
-            });     
+            });
         });
     });
 
@@ -2406,30 +2433,66 @@ describe("Controlador - diálogos de confirmación (SweetAlert2)", function () {
             enviar("#form-pedido");
         });
 
-        it("muestra el total financiado, el método de pago y las cuotas antes de confirmar", async function () {
+        it("RC10 - muestra las condiciones antes de confirmar y el diálogo de éxito después", async function () {
             dobleSwal.respuesta = "pendiente";
 
             clic(q('[data-action="confirmar-pedido"]'));
 
             const opciones = ultimaLlamada();
+
+            expect(dobleSwal.llamadas.length).toBe(1);
+            expect(opciones.icon).toBe("question");
             expect(opciones.titleText).toBe("¿Confirmar la compra?");
             expect(opciones.text).toMatch(/Total financiado: \$\s?5\.281,20/);
             expect(opciones.text).toContain("Método de pago: Tarjeta de credito");
             expect(opciones.text).toMatch(/Cuotas: 6 de \$\s?880,20/);
+
             expect(texto("#resumen-pedido")).not.toContain("Pedido confirmado");
             expect(win.localStorage.getItem("app:pedidos:secuencia")).toBeNull();
 
+            // Confirma la compra.
             dobleSwal.responder(true);
             await esperarDialogo();
 
-            expect(texto("#resumen-pedido")).toMatch(/^Pedido confirmado: FL-\d+-0001/);
+            expect(dobleSwal.llamadas.length).toBe(2);
+
+            const exito = ultimaLlamada();
+
+            expect(exito.icon).toBe("success");
+            expect(exito.titleText).toBe("¡Pedido confirmado!");
+            expect(exito.text).toMatch(/FL-\d+-0001/);
+            expect(exito.showCancelButton).toBeFalse();
+
+            // El mensaje DOM debe mantenerse.
+            expect(texto("#pedido-mensaje"))
+                .toBe("La operacion se realizo correctamente.");
+
+            expect(texto("#resumen-pedido"))
+                .toMatch(/^Pedido confirmado: FL-\d+-0001/);
+
             expect(texto("#contador-carrito")).toBe("0");
+
+            // Cierra el diálogo de éxito.
+            dobleSwal.responder(true);
+            await esperarDialogo();
+
+            expect(texto("#pedido-mensaje"))
+                .toBe("La operacion se realizo correctamente.");
+
+            expect(dobleSwal.llamadas.length).toBe(2);
         });
 
         it("si cancela, el resumen sigue pendiente y no se consume número de pedido", async function () {
             dobleSwal.respuesta = false;
 
             await clicYEsperar(q('[data-action="confirmar-pedido"]'));
+
+            // RC10 - No debe mostrarse el diálogo de éxito al cancelar.
+            expect(dobleSwal.llamadas.length).toBe(1);
+
+            expect(dobleSwal.llamadas.some(
+                opciones => opciones.icon === "success"
+            )).toBeFalse();
 
             expect(q('#resumen-pedido [data-action="confirmar-pedido"]')).not.toBeNull();
             expect(texto("#resumen-pedido")).not.toContain("Pedido confirmado");
@@ -2440,7 +2503,12 @@ describe("Controlador - diálogos de confirmación (SweetAlert2)", function () {
             // Al confirmar después, el pedido recibe el primer número de la secuencia.
             dobleSwal.respuesta = true;
             await clicYEsperar(q('[data-action="confirmar-pedido"]'));
+
             expect(texto("#resumen-pedido")).toMatch(/^Pedido confirmado: FL-\d+-0001/);
+
+            // RC10 - El diálogo de éxito aparece únicamente al confirmar la compra.
+            expect(dobleSwal.llamadas.map(opciones => opciones.icon))
+                .toEqual(["question", "question", "success"]);
         });
 
         it("no pierde datos: el foco inicial queda en Confirmar y usa el estilo principal", function () {
@@ -2465,6 +2533,84 @@ describe("Controlador - diálogos de confirmación (SweetAlert2)", function () {
             expect(dobleSwal.llamadas.length).toBe(0);
             expect(texto("#pedido-mensaje")).toBe("Revisa los datos y genera el resumen antes de confirmar.");
             expect(q("#pedido-mensaje").classList).toContain("text-danger");
+        });
+
+        it("RC10 - conserva la advertencia sin mostrar éxito si falla el guardado del carrito vacío", async function () {
+            const setItemOriginal = win.Storage.prototype.setItem;
+
+            spyOn(
+                win.Storage.prototype, "setItem"
+            ).and.callFake(function (clave, valor) {
+                if (clave === "app:carrito:items") {
+                    throw new win.DOMException(
+                        "Cuota excedida", "QuotaExceededError"
+                    );
+                }
+
+                return setItemOriginal.call(this, clave, valor);
+            });
+
+            await clicYEsperar(q('[data-action="confirmar-pedido"]'));
+
+            expect(texto("#pedido-mensaje")).toBe(
+                "Pedido confirmado, pero no se pudo guardar el carrito vacío. Los productos podrían reaparecer al recargar."
+            );
+
+            expect(dobleSwal.llamadas.length).toBe(1);
+
+            expect(dobleSwal.llamadas.some(
+                opciones => opciones.icon === "success"
+            )).toBeFalse();
+
+            expect(texto("#resumen-pedido"))
+                .toMatch(/^Pedido confirmado: FL-\d+-0001/);
+
+            expect(JSON.parse(
+                win.localStorage.getItem("app:pedidos:historial")
+            ).length).toBe(1);
+
+            expect(texto("#contador-carrito")).toBe("0");
+        });
+        it("RC10 - un fallo del diálogo de éxito no invalida el pedido confirmado", async function () {
+            const falla = new Error("Fallo simulado del diálogo de éxito");
+            const fireOriginal = dobleSwal.fire.bind(dobleSwal);
+
+            dobleSwal.fire = function (opciones) {
+                if (opciones.icon === "success") {
+                    dobleSwal.llamadas.push(opciones);
+                    return Promise.reject(falla);
+                }
+
+                return fireOriginal(opciones);
+            };
+
+            await clicYEsperar(q('[data-action="confirmar-pedido"]'));
+
+            expect(dobleSwal.llamadas.length).toBe(2);
+
+            expect(dobleSwal.llamadas.map(opciones => opciones.icon))
+                .toEqual(["question", "success"]);
+
+            expect(espiaConsoleError).toHaveBeenCalledWith(
+                "No se pudo mostrar el diálogo de éxito.",
+                falla
+            );
+
+            expect(texto("#pedido-mensaje"))
+                .toBe("La operacion se realizo correctamente.");
+
+            expect(texto("#resumen-pedido"))
+                .toMatch(/^Pedido confirmado: FL-\d+-0001/);
+
+            expect(texto("#contador-carrito")).toBe("0");
+
+            expect(JSON.parse(
+                win.localStorage.getItem("app:pedidos:historial")
+            ).length).toBe(1);
+
+            expect(JSON.parse(
+                win.localStorage.getItem("app:pedidos:secuencia")
+            )).toBe(2);
         });
     });
 

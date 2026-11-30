@@ -1,47 +1,47 @@
 # 🌐 Ferretería Online — FerroLab
- 
+
 ## 🎓 Datos Académicos
- 
+
 - **Carrera:** Tecnicatura Universitaria en Programación de Sistemas
 - **Materia:** Programación Web I
 - **Profesor:** Lic. Matias Velasquez
 - **Cuatrimestre / Año:** 2.º Cuatrimestre / 2026
 ## 📖 Descripción
- 
+
 Tienda online de una ferretería que en teoría es física, pero que también
 cuenta con venta a través de internet. El sitio permite a los clientes
 explorar el catálogo de productos organizados por categoría, agregarlos al
 carrito de compras, elegir un método de pago y confirmar su pedido.
- 
+
 ## 🎯 Objetivo del entregable
- 
+
 **Actividad Obligatoria N°1:** construir la estructura base en HTML5 de la
 página web, con sus secciones principales (Inicio, Catálogo, Carrito y
 Contacto).
- 
+
 **Actividad Obligatoria N°2:** incorporar los estilos visuales mediante CSS
 a partir del mockup actualizado en Figma (paleta de colores, tipografías,
 espaciados y estados de interacción), implementar el diseño responsive para
 mobile, tablet y desktop con Flexbox, CSS Grid y media queries, y validar el
 sitio con un proceso de QA asistido por Playwright MCP y GitHub MCP.
- 
+
 **Primer Parcial:** migrar el sitio a Bootstrap 5 (sistema de 12 columnas y
 utilidades responsive) a partir del mockup actualizado en Figma, incorporar
 al menos dos componentes avanzados de Bootstrap y dos componentes avanzados
 de HTML, y validarlos con test cases automatizados con Playwright MCP y
 GitHub MCP.
- 
+
 **Actividad Obligatoria N.º 3:** incorporar lógica de programación con
 JavaScript mediante cuatro flujos funcionales que permitan procesar datos,
 realizar validaciones y mostrar resultados. Los flujos utilizan estructuras
 condicionales, ciclos, arreglos y objetos. Su funcionamiento se documentó
 mediante diagramas de actividades realizados con PlantUML y se desarrollaron
 pruebas automatizadas con Jasmine.
- 
+
 **Actividad Obligatoria N.º 4 (Cuarta Entrega):** transformar el proyecto
 —que usaba `prompt()` y `alert()`— en una aplicación web interactiva
 completa, aplicando cuatro pilares técnicos:
- 
+
 - Manipulación del DOM y eventos del usuario.
 - Programación Orientada a Objetos, con clases en `js/models/`.
 - Almacenamiento persistente con `localStorage` y `sessionStorage`, a través
@@ -66,9 +66,9 @@ Esta entrega incorpora cuatro pilares técnicos:
 
 Se mantiene la separación de responsabilidades entre el controlador,
 las clases del dominio, los servicios y la capa de persistencia.
- 
+
 ## 🛠️ Tecnologías utilizadas
- 
+
 - HTML5
 - CSS3 (`css/styles.css`, `css/components.css`, `css/responsive.css` y `css/bootstrap-overrides.css`)
 - Bootstrap 5
@@ -92,7 +92,7 @@ las clases del dominio, los servicios y la capa de persistencia.
 - Chrome DevTools (diagnóstico, mediciones y pruebas de optimización).
 
 ## ✅ Funcionalidades
- 
+
 - Visualización del catálogo de productos por categoría.
 - Búsqueda y filtrado de productos.
 - Carrito de compras con cantidad editable y cálculo de subtotales.
@@ -124,16 +124,17 @@ las clases del dominio, los servicios y la capa de persistencia.
 - Confirmación de eliminación de productos del carrito mediante
   SweetAlert2.
 - Confirmación y cancelación de pedidos mediante SweetAlert2.
+- Feedback visual de éxito mediante SweetAlert2 después de confirmar correctamente un pedido, conservando el mensaje DOM existente y el número de pedido generado (RC10).
 - Optimización de la estabilidad visual durante la carga asíncrona.
 - Carga diferida de Google Maps mediante interacción del usuario.
 ## ▶️ Cómo ejecutar el proyecto
- 
+
 `index.html` carga el controlador como módulo ES6 (`<script type="module" src="js/script.js">`), por lo que **no funciona abriéndolo con `file://`**: hay que servirlo por HTTP. Desde la raíz del repositorio:
- 
+
 ```bash
 python -m http.server 8080
 ```
- 
+
 - Sitio: <http://localhost:8080/index.html>
 - Pruebas: <http://localhost:8080/js/test/test-runner.html>
 
@@ -152,9 +153,9 @@ y realizar las solicitudes mediante Fetch API.
 SweetAlert2 se incorpora mediante CDN, por lo que requiere conexión
 a Internet para descargar sus recursos.
 ## 🏗️ Arquitectura del proyecto
- 
+
 El código se organiza por responsabilidad:
- 
+
 | Archivo / carpeta | Responsabilidad |
 |---|---|
 | `api/productos.json` | Única fuente estática de datos del catálogo. Contiene los registros de productos, sus precios, categorías, descripciones, imágenes y precios anteriores. |
@@ -164,10 +165,11 @@ El código se organiza por responsabilidad:
 | `js/services/` | Servicios especializados que mantienen la separación de responsabilidades entre el controlador, el dominio y la persistencia. |
 | `js/services/ProcesadorCatalogo.js` | Validación, normalización y procesamiento de los datos obtenidos mediante Fetch. |
 | `js/services/ServicioOfertas.js` | Generación dinámica de ofertas a partir de los atributos de los productos del catálogo, sin datos estáticos duplicados. |
+| `js/services/ServicioDialogos.js` | Wrapper de SweetAlert2 que encapsula los diálogos de confirmación y el feedback visual de éxito, incluyendo su configuración y manejo de errores. |
 | `js/services/FachadaStorage.js` | Intermediario para las operaciones de persistencia del carrito, los pedidos, la secuencia de numeración y la caché del catálogo, entre otras operaciones de almacenamiento. |
 | `js/utils/storage.js` | Capa de abstracción para `localStorage` y `sessionStorage`: operaciones CRUD, manejo de errores y serialización de JSON. |
 | `js/test/` | Suites de Jasmine (`models.spec.js`, `storage.spec.js`, `services.spec.js`, `api.spec.js`, `library.spec.js` y `script.spec.js`), runner `test-runner.html` y documentación `testing-doc.md`. |
- 
+
 ```
 ProyectoFerreteria_GRP05/
 ├── .github/PULL_REQUEST_TEMPLATE/   # Plantillas de PR (feature y release)
@@ -187,7 +189,7 @@ ProyectoFerreteria_GRP05/
 │   ├── services/                   # Servicios y separación de responsabilidades
 │   │   ├── ProcesadorCatalogo.js   # Validación y procesamiento de datos
 │   │   ├── ServicioOfertas.js      # Generación dinámica de ofertas
-│   │   ├── ServicioDialogos.js     # Wrapper de SweetAlert2
+│   │   ├── ServicioDialogos.js     # Wrapper de SweetAlert2: confirmaciones y feedback de éxito
 │   │   └── ...                     # Storage, ofertas, categorías, pagos y formateo
 │   ├── utils/
 │   │   └── storage.js              # Utilidades de Web Storage
@@ -244,23 +246,23 @@ ProyectoFerreteria_GRP05/
         ├── libreria-doc.md         # Integración y utilización de SweetAlert2
         └── screenshots/            # Capturas de los puntos de integración
 ```
- 
+
 ## 🎨 Maqueta de diseño web
- 
+
 El producto final visual es una tienda online con identidad de marca propia (FerroLab), organizada en 4 pantallas principales: Inicio (con carrusel de destacados, ofertas y bloques de confianza), Catálogo (con búsqueda, filtros por categoría y precio, y grid de productos), Carrito de compras (panel lateral deslizable con resumen de costos) y una sección de Contacto/Ubicación integrada en el footer.
- 
+
 El diseño completo puede verse en el mockup de Figma enlazado abajo.
- 
+
 En el Primer Parcial el mockup se adaptó a la grilla de Bootstrap 5: desktop de 1280 px con container de 1140 px y 12 columnas, mobile de 390 px con las columnas apiladas (`col-12`) y la navbar colapsada, y los componentes señalados en cada pantalla (Navbar, Carousel, Offcanvas, Dropdown e iframe de Google Maps dentro de `.ratio.ratio-16x9`).
- 
+
 ## 📁 Documentación
- 
+
 **Diseño y antecedentes visuales**
 
 El Segundo Parcial mantiene como base visual el diseño desarrollado
 en las entregas anteriores e incorpora nuevos estados de interacción
 asociados a la carga asíncrona y SweetAlert2.
- 
+
 
 - [Mockup base en figma con Bootstrap](https://www.figma.com/design/jX7NrMUtt6Tg7oiYqock6s/Sin-t%C3%ADtulo?node-id=191-963&t=ouTMvmvpb279r7wJ-1)
 - [Integración y estados de interacción de SweetAlert2 — Segundo Parcial](docs/07-librerias/libreria-doc.md).
@@ -281,17 +283,17 @@ asociados a la carga asíncrona y SweetAlert2.
   - [Desarrollador JS Librerías Externas](./docs/03-specs/segundo-parcial/spec-dev-libreria-externa.md)
 
 **Especificaciones históricas de entregas anteriores**
- 
+
 - [Specs del Primer Parcial](docs/03-specs/primer-parcial/)
 - [Specs de la Actividad Obligatoria N.º 3](docs/03-specs/actividad-obligatoria-3/)
 - [Specs de la Actividad Obligatoria N.º 4](docs/03-specs/actividad-obligatoria-4/)
 
 **Diagramas**
- 
+
 - [Diagramas de actividades](docs/05-diagramas/01-diagrama-de-actividades/diagramas-doc.md)
 - [Diagrama de clases](docs/05-diagramas/02-diagrama-de-clases/diagrama-clases-doc.md)
 **Storage**
- 
+
 - [Estrategia de almacenamiento (localStorage vs sessionStorage)](docs/06-storage/storage-doc.md)
 
 **Testing y QA — Segundo Parcial**
@@ -321,7 +323,7 @@ asociados a la carga asíncrona y SweetAlert2.
 - [Especificación del Desarrollador JS Librerías Externas](./docs/03-specs/segundo-parcial/spec-dev-libreria-externa.md).
 
 **Gestión del proyecto**
- 
+
 - [Tablero Kanban Segundo Parcial](https://github.com/users/angelgc9107-lgtm/projects/6/views/1)
 - [Índice de Prompts](docs/02-prompts/prompts.md)
 - [Changelog](changelog.md)
@@ -344,9 +346,9 @@ la integración de SweetAlert2 y el controlador principal.
 | `storage.spec.js` | Operaciones de almacenamiento, manejo de errores, persistencia y compatibilidad de datos. | 192 |
 | `services.spec.js` | Servicios especializados, incluyendo la generación dinámica de ofertas. | 54 |
 | `api.spec.js` | Fetch API, procesamiento de datos, errores, timeout, reintentos, fallback mediante caché y recuperación de la interfaz. | 26 |
-| `library.spec.js` | Integración, configuración y comportamiento de SweetAlert2. | 9 |
-| `script.spec.js` | Eventos, manipulación del DOM, persistencia y regresión de los cuatro flujos funcionales. | 144 |
-| **Total** | | **525** |
+| `library.spec.js` | Integración, configuración, confirmación, feedback visual de éxito, comportamiento asíncrono y manejo de errores de SweetAlert2. | 15 |
+| `script.spec.js` | Eventos, manipulación del DOM, persistencia, feedback visual de confirmación y regresión de los cuatro flujos funcionales. | 146 |
+| **Total** | | **533** |
 
 ### Resultado de la corrección RC1
 
@@ -360,12 +362,24 @@ para verificar la centralización del catálogo, la generación dinámica
 de ofertas, la persistencia de los atributos de los productos y
 la recuperación ante errores de carga.
 
+### Resultado de la corrección RC10
+
+- **Resultado:** 533 specs, 0 failures.
+- **Pruebas anteriores:** 525 specs.
+- **Nuevas pruebas incorporadas:** 8.
+- **Pruebas existentes adaptadas:** 4.
+- **Fecha:** 29/11/2026.
+- **Issue asociada:** [#236](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/236).
+
+Se incorporaron seis nuevas pruebas en `library.spec.js` y dos en `script.spec.js` para verificar el diálogo visual de éxito mediante SweetAlert2, la conservación del mensaje DOM, el comportamiento asíncrono y el manejo de errores. También se adaptaron cuatro pruebas existentes del controlador.
+
+**Evidencia:** [Regresión completa RC10 — 533 specs, 0 failures](js/test/capturas/captura-rc10-runner-completo.png).
+
 ### Cobertura de código
 
-Las mediciones de cobertura V8 realizadas durante las etapas
-anteriores se conservan como evidencia histórica en la documentación
-de testing. No representan una nueva medición del código modificado
-durante la RC1.
+Las mediciones de cobertura V8 realizadas durante las etapas anteriores se conservan como evidencia histórica en la documentación de testing. No representan una nueva medición del código modificado durante RC1 y RC10.
+
+La última regresión funcional automatizada corresponde a RC10, con 533 specs y 0 failures.
 
 ### Documentación y evidencias
 
@@ -397,6 +411,8 @@ durante la RC1.
 - **Dependencias externas:** la disponibilidad de los recursos
   cargados mediante CDN depende de la conexión a Internet.
 
+- **Feedback visual de éxito (RC10):** si SweetAlert2 no está disponible o falla durante la visualización del diálogo de éxito, se conserva el pedido confirmado y el mensaje DOM existente. Si falla el guardado del carrito vacío, se mantiene la advertencia correspondiente sin mostrar el diálogo de éxito.
+
 - **Cobertura de código:** las mediciones de cobertura V8 de
   las entregas anteriores se conservan como evidencia histórica.
 
@@ -413,7 +429,7 @@ durante la RC1.
   en la especificación correspondiente.
 
 ## 🔍 Code Reviews
- 
+
 Los code reviews de las Pull Requests son responsabilidad del
 rol Coordinador/DevOps.
 
@@ -435,7 +451,7 @@ En dicha etapa se revisaron las PRs #140, #141, #144,
 #150, #156 y #157.
 
 
- 
+
 ## 🔀 Flujo de ramas y entrega
 
  ### Segundo Parcial Integrador
@@ -470,17 +486,11 @@ En dicha etapa se revisaron las PRs #140, #141, #144,
   mediante `map()`, `filter()` y `reduce()`, fallback mediante
   caché y recuperación de la interfaz ante errores de carga.
 
-- **Librerías externas (SweetAlert2):** 9 pruebas específicas
-  en `js/test/library.spec.js` y 27 pruebas de integración
-  en `js/test/script.spec.js`.
+- **Librerías externas (SweetAlert2):** 15 pruebas específicas en `js/test/library.spec.js`, incluyendo las nueve pruebas originales y las seis incorporadas mediante RC10. Se conservan las pruebas de integración originales de `js/test/script.spec.js`, adaptando cuatro pruebas existentes e incorporando dos nuevas durante RC10.
 
-  Se verifica la configuración de los diálogos, confirmación
-  y cancelación de operaciones, accesibilidad, manejo del foco,
-  tecla Escape, compatibilidad con Bootstrap y manejo de errores.
+  Se verifica la configuración de los diálogos, confirmación y cancelación de operaciones, accesibilidad, manejo del foco, tecla Escape, compatibilidad con Bootstrap, feedback visual de éxito, comportamiento asíncrono y manejo de errores.
 
-- **Pruebas de regresión:** verificación del funcionamiento de
-  los cuatro flujos principales después de incorporar Fetch API,
-  SweetAlert2 y la corrección RC1.
+- **Pruebas de regresión:** verificación del funcionamiento de los cuatro flujos principales después de incorporar Fetch API, SweetAlert2 y las correcciones RC1 y RC10.
 
 #### Resultados de testing por etapa
 
@@ -489,6 +499,8 @@ En dicha etapa se revisaron las PRs #140, #141, #144,
 | Integración de Fetch API (27/11/2026) | 490 | 0 |
 | Incorporación de `library.spec.js` (27/11/2026) | 501 | 0 |
 | Corrección RC1 (29/11/2026) | 525 | 0 |
+| Regresión posterior a RC9 (29/11/2026) | 525 | 0 |
+| Corrección RC10 (29/11/2026) | 533 | 0 |
 
 Las ejecuciones anteriores a la RC1 fueron documentadas por
 el Tester QA/JS, incluyendo las verificaciones realizadas
