@@ -30,7 +30,8 @@ let swalReal;
 const CLAVES_STORAGE_PRUEBAS = [
     "app:carrito:items",
     "app:pedidos:secuencia",
-    "app:pedidos:historial"
+    "app:pedidos:historial",
+    "app:catalogo:cache"
 ];
 
 let valoresOriginalesStorage;
@@ -42,7 +43,8 @@ let valoresOriginalesStorage;
 /**
  * Espera a que la aplicación termine la carga asíncrona del catálogo: script.js
  * marca `#catalogo[data-catalogo="disponible"]` cuando el catálogo ya se puede usar
- * (con cualquier origen: red, caché o local).
+ * (con origen red o caché).
+ * Si no existe un catálogo disponible, la espera termina por tiempo agotado.
  */
 async function esperarCatalogoDisponible(documento, limiteMs = 5000) {
     const inicio = Date.now();
@@ -419,18 +421,29 @@ describe("Controlador - RC44: renderizado dinámico", function () {
 
 });
 
-describe("Controlador - RC60: separación de datos del catálogo", function () {
+describe("Controlador - RC60 y RC1: centralización de datos del catálogo", function () {
 
-    it("RC60 - el módulo conserva los nueve productos y sus precios originales", async function () {
-
-        const { productosIniciales } = await import(
-            "../data/productosIniciales.js"
+    async function obtenerProductosJSON() {
+        const respuesta = await fetch(
+            new URL("../../api/productos.json", import.meta.url),
+            { cache: "no-store" }
         );
 
-        expect(productosIniciales.length).toBe(9);
+        expect(respuesta.ok).toBeTrue();
+
+        const datos = await respuesta.json();
+
+        return datos.productos;
+    }
+
+    it("RC60 y RC1 - el JSON conserva los nueve productos y sus precios originales", async function () {
+
+        const productos = await obtenerProductosJSON();
+
+        expect(productos.length).toBe(9);
 
         expect(
-            productosIniciales.map((producto) => [
+            productos.map((producto) => [
                 producto.codigo,
                 producto.precio
             ])
@@ -447,52 +460,43 @@ describe("Controlador - RC60: separación de datos del catálogo", function () {
         ]);
     });
 
+    it("RC1 - el controlador utiliza la API sin depender de fuentes estáticas redundantes", async function () {
 
-    it("RC60 - el controlador importa los productos sin declararlos localmente", async function () {
+        const archivos = [
+            "../script.js",
+            "../api/apiService.js",
+            "../services/ServicioOfertas.js"
+        ];
 
-        // Desde la carga asíncrona, el controlador pide el catálogo a apiService.js, que
-        // es quien importa los datos locales (respaldo). El controlador sigue sin declararlos.
-        const respuestaApi = await fetch(
-            new URL("../api/apiService.js", import.meta.url),
-            { cache: "no-store" }
-        );
-        expect(respuestaApi.ok).toBeTrue();
-        expect((await respuestaApi.text()).replace(/\s/g, "").replaceAll("'", '"')).toContain(
-            'import{productosIniciales}from"../data/productosIniciales.js"'
-        );
+        const codigos = [];
 
-        const respuesta = await fetch(
-            new URL("../script.js", import.meta.url),
-            { cache: "no-store" }
-        );
+        for (const archivo of archivos) {
+            const respuesta = await fetch(
+                new URL(archivo, import.meta.url),
+                { cache: "no-store" }
+            );
 
-        expect(respuesta.ok).toBeTrue();
+            expect(respuesta.ok).toBeTrue();
 
-        const codigo = await respuesta.text();
+            const codigo = await respuesta.text();
 
-        const codigoNormalizado = codigo
-            .replace(/\s/g, "")
-            .replaceAll("'", '"');
+            expect(codigo).not.toMatch(
+                /\b(productosIniciales|imagenesCatalogo|IMAGENES_CATALOGO)\b/
+            );
 
-        expect(codigoNormalizado).not.toContain(
-            "constproductosIniciales="
-        );
+            codigos.push(codigo);
+        }
 
-        expect(codigoNormalizado).not.toContain(
-            "letproductosIniciales="
+        expect(codigos[0]).toMatch(
+            /import\s*{\s*cargarCatalogo\s*}\s*from/
         );
 
-        expect(codigoNormalizado).not.toContain(
-            "varproductosIniciales="
-        );
+        expect(codigos[1]).toContain("api/productos.json");
     });
 
+    it("RC60 y RC1 - renderiza correctamente los productos del JSON", async function () {
 
-    it("RC60 - renderiza correctamente los productos del módulo de datos", async function () {
-
-        const { productosIniciales } = await import(
-            "../data/productosIniciales.js"
-        );
+        const productos = await obtenerProductosJSON();
 
         const formateador = new Intl.NumberFormat("es-AR", {
             style: "currency",
@@ -505,7 +509,7 @@ describe("Controlador - RC60: separación de datos del catálogo", function () {
         expect(qa("#tabla-precios-cuerpo tr").length).toBe(9);
         expect(qa("#ofertas-productos article").length).toBe(3);
 
-        for (const producto of productosIniciales) {
+        for (const producto of productos) {
 
             const tarjeta = q(
                 `#resultados-catalogo article[data-product-code="${producto.codigo}"]`
@@ -524,7 +528,151 @@ describe("Controlador - RC60: separación de datos del catálogo", function () {
 
             expect(tarjeta.querySelector("strong").textContent)
                 .toBe(formateador.format(producto.precio));
+
+            // RC1 - Imagen obtenida desde el JSON.
+            const imagen = tarjeta.querySelector("img");
+
+            if (producto.imagen) {
+                expect(imagen).not.toBeNull();
+                expect(imagen.getAttribute("src")).toBe(producto.imagen);
+                expect(imagen.alt).toBe(producto.nombre);
+            } else {
+                expect(imagen).toBeNull();
+            }
+
+            // RC1 - Precio anterior obtenido desde el JSON.
+            const precioAnterior = tarjeta.querySelector("del");
+
+            if (producto.precioAnterior > producto.precio) {
+                expect(precioAnterior).not.toBeNull();
+
+                expect(precioAnterior.textContent)
+                    .toBe(formateador.format(producto.precioAnterior));
+            } else {
+                expect(precioAnterior).toBeNull();
+            }
         }
+    });
+
+    it("RC1 - renderiza las ofertas utilizando los atributos del JSON", async function () {
+
+        const productos = await obtenerProductosJSON();
+
+        const ofertas = productos.filter(
+            producto => producto.precioAnterior > producto.precio
+        );
+
+        const formateador = new Intl.NumberFormat("es-AR", {
+            style: "currency",
+            currency: "ARS",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        expect(qa("#ofertas-productos article").length)
+            .toBe(ofertas.length);
+
+        for (const oferta of ofertas) {
+
+            const tarjeta = q(
+                `#ofertas-productos article[data-product-code="${oferta.codigo}"]`
+            );
+
+            expect(tarjeta).not.toBeNull();
+
+            expect(tarjeta.querySelector("h2").textContent)
+                .toBe(oferta.nombre);
+
+            expect(tarjeta.textContent)
+                .toContain(oferta.descripcion);
+
+            expect(tarjeta.querySelector("strong").textContent)
+                .toBe(formateador.format(oferta.precio));
+
+            expect(tarjeta.querySelector("del").textContent)
+                .toBe(formateador.format(oferta.precioAnterior));
+
+            const imagen = tarjeta.querySelector("img");
+
+            if (oferta.imagen) {
+                expect(imagen).not.toBeNull();
+                expect(imagen.getAttribute("src")).toBe(oferta.imagen);
+                expect(imagen.alt).toBe(oferta.nombre);
+            } else {
+                expect(imagen).toBeNull();
+            }
+
+            expect(
+                tarjeta.querySelector('[data-action="agregar-carrito"]')
+            ).not.toBeNull();
+        }
+    });
+
+    it("RC1 - renderiza productos y ofertas sin imagen", async function () {
+
+        const productos = await obtenerProductosJSON();
+
+        const productosModificados = productos.map(producto => ({
+            ...producto,
+            imagen: ["GUANTES-001", "AMOLADORA-001"].includes(producto.codigo)
+                ? null
+                : producto.imagen
+        }));
+
+        const fetchOriginal = win.fetch.bind(win);
+
+        spyOn(win, "fetch").and.callFake((url, opciones) => {
+            if (String(url).endsWith("/api/productos.json")) {
+                return Promise.resolve(
+                    new win.Response(
+                        JSON.stringify({
+                            version: 1,
+                            productos: productosModificados
+                        }),
+                        {
+                            status: 200,
+                            headers: {
+                                "Content-Type": "application/json"
+                            }
+                        }
+                    )
+                );
+            }
+
+            return fetchOriginal(url, opciones);
+        });
+
+        q("#reintentar-catalogo").click();
+
+        await esperarCatalogoDisponible(doc);
+
+        const guantes = q(
+            '#resultados-catalogo article[data-product-code="GUANTES-001"]'
+        );
+
+        const amoladora = q(
+            '#resultados-catalogo article[data-product-code="AMOLADORA-001"]'
+        );
+
+        const oferta = q(
+            '#ofertas-productos article[data-product-code="AMOLADORA-001"]'
+        );
+
+        expect(guantes).not.toBeNull();
+        expect(amoladora).not.toBeNull();
+        expect(oferta).not.toBeNull();
+
+        expect(guantes.querySelector("img")).toBeNull();
+        expect(amoladora.querySelector("img")).toBeNull();
+        expect(oferta.querySelector("img")).toBeNull();
+
+        expect(codigosVisibles().length).toBe(9);
+        expect(qa("#ofertas-productos article").length).toBe(3);
+
+        agregarAlCarrito("GUANTES-001");
+
+        expect(cantidadEnCarrito("GUANTES-001")).toBe("1");
+        expect(texto("#carrito-total")).toMatch(/4\.401,00/);
     });
 
 });
@@ -621,7 +769,7 @@ describe("Controlador - Flujo 1: búsqueda y filtrado", function () {
         expect(codigosVisibles()).toEqual(["PALA-001"]);
         clic(q('nav [data-categoria=""]'));
         expect(codigosVisibles().length).toBe(9);
-        
+
     });
 
     it("recupera los resultados al corregir una búsqueda sin coincidencias", function () {
@@ -962,7 +1110,7 @@ describe("Controlador - Flujo 4: confirmación del pedido", function () {
     beforeEach(function () {
         irAConfirmacion();
     });
-    
+
     // RC22 y RC59 - Validación individual durante la edición.
     it("RC59 - valida los campos del cliente durante input", function () {
         const casos = [
@@ -1326,7 +1474,7 @@ describe("Controlador - Flujo 4: confirmación del pedido", function () {
         expect(qa("#form-pedido .is-valid").length).toBe(0);
 
         expect(cantidadEnCarrito("GUANTES-001")).toBe("1");
-        
+
         enviar("#form-pago");
 
         expect(q("#confirmacion").hidden).toBeFalse();
@@ -1514,6 +1662,13 @@ describe("Controlador - RC62: persistencia de pedidos", function () {
         expect(texto("#pedido-mensaje"))
             .toBe("No se pudo guardar la secuencia del pedido.");
 
+        // RC10 - No debe mostrarse el diálogo de éxito si falla la confirmación.
+        expect(dobleSwal.llamadas.length).toBe(1);
+
+        expect(dobleSwal.llamadas.some(
+            opciones => opciones.icon === "success"
+        )).toBeFalse();
+
         expect(win.localStorage.getItem(CLAVE_SECUENCIA))
             .toBeNull();
 
@@ -1536,6 +1691,10 @@ describe("Controlador - RC62: persistencia de pedidos", function () {
         expect(JSON.parse(
             win.localStorage.getItem(CLAVE_SECUENCIA)
         )).toBe(2);
+
+        // RC10 - El diálogo de éxito aparece después del reintento exitoso.
+        expect(dobleSwal.llamadas.map(opciones => opciones.icon))
+            .toEqual(["question", "question", "success"]);
     });
 
 
@@ -1730,9 +1889,13 @@ describe("Controlador - persistencia del carrito en Web Storage", function () {
         expect(texto("#contador-carrito")).toBe("0");
     });
 
-    it("no guarda nada en sessionStorage", function () {
+    it("no modifica sessionStorage al agregar un producto al carrito", function () {
+        const sessionAnterior = instantanea(win.sessionStorage);
+
         agregarAlCarrito("GUANTES-001");
-        expect(instantanea(win.sessionStorage)).toEqual({});
+
+        expect(instantanea(win.sessionStorage))
+            .toEqual(sessionAnterior);
     });
 });
 
@@ -1790,11 +1953,27 @@ describe("Controlador - casos borde", function () {
         it("confirmar dos veces el mismo pedido muestra un único número de pedido", async function () {
             llegarAlResumen();
             const boton = q('[data-action="confirmar-pedido"]');
+
             clic(boton);
             await clicYEsperar(boton);
-            expect(dobleSwal.llamadas.length).toBe(1);
-            expect(texto("#resumen-pedido")).toMatch(/^Pedido confirmado: FL-\d+-0001/);
+
+            expect(dobleSwal.llamadas.length).toBe(2);
+
+            expect(dobleSwal.llamadas.map(opciones => opciones.icon))
+                .toEqual(["question", "success"]);
+
+            expect(texto("#resumen-pedido"))
+                .toMatch(/^Pedido confirmado: FL-\d+-0001/);
+
             expect(texto("#contador-carrito")).toBe("0");
+
+            expect(JSON.parse(
+                win.localStorage.getItem("app:pedidos:historial")
+            ).length).toBe(1);
+
+            expect(JSON.parse(
+                win.localStorage.getItem("app:pedidos:secuencia")
+            )).toBe(2);
         });
 
         it("cancelar dos veces el pedido no cambia el estado", async function () {
@@ -1823,18 +2002,18 @@ describe("Controlador - casos borde", function () {
                 throw new win.DOMException("Cuota excedida", "QuotaExceededError");
             };
         });
-        
+
         afterEach(function () {
             win.Storage.prototype.setItem = setItemOriginal;
         });
-        
+
         it("sigue funcionando si guardar en localStorage falla por cuota y avisa al usuario", function () {
             agregarAlCarrito("GUANTES-001");
             expect(texto("#contador-carrito")).toBe("1");
             expect(cantidadEnCarrito("GUANTES-001")).toBe("1");
             expect(texto("#carrito-mensaje")).toMatch(/no pudo guardarse/);
         });
-        
+
         it("RC62 - impide confirmar una compra cuando el storage rechaza las escrituras", async function () {
             llegarAlResumen();
             await clicYEsperar(q('[data-action="confirmar-pedido"]'));
@@ -1857,7 +2036,7 @@ describe("Controlador - casos borde", function () {
 
             expect(win.localStorage.getItem("app:pedidos:historial"))
                 .toBeNull();
-            });     
+            });
         });
     });
 
@@ -2254,30 +2433,66 @@ describe("Controlador - diálogos de confirmación (SweetAlert2)", function () {
             enviar("#form-pedido");
         });
 
-        it("muestra el total financiado, el método de pago y las cuotas antes de confirmar", async function () {
+        it("RC10 - muestra las condiciones antes de confirmar y el diálogo de éxito después", async function () {
             dobleSwal.respuesta = "pendiente";
 
             clic(q('[data-action="confirmar-pedido"]'));
 
             const opciones = ultimaLlamada();
+
+            expect(dobleSwal.llamadas.length).toBe(1);
+            expect(opciones.icon).toBe("question");
             expect(opciones.titleText).toBe("¿Confirmar la compra?");
             expect(opciones.text).toMatch(/Total financiado: \$\s?5\.281,20/);
             expect(opciones.text).toContain("Método de pago: Tarjeta de credito");
             expect(opciones.text).toMatch(/Cuotas: 6 de \$\s?880,20/);
+
             expect(texto("#resumen-pedido")).not.toContain("Pedido confirmado");
             expect(win.localStorage.getItem("app:pedidos:secuencia")).toBeNull();
 
+            // Confirma la compra.
             dobleSwal.responder(true);
             await esperarDialogo();
 
-            expect(texto("#resumen-pedido")).toMatch(/^Pedido confirmado: FL-\d+-0001/);
+            expect(dobleSwal.llamadas.length).toBe(2);
+
+            const exito = ultimaLlamada();
+
+            expect(exito.icon).toBe("success");
+            expect(exito.titleText).toBe("¡Pedido confirmado!");
+            expect(exito.text).toMatch(/FL-\d+-0001/);
+            expect(exito.showCancelButton).toBeFalse();
+
+            // El mensaje DOM debe mantenerse.
+            expect(texto("#pedido-mensaje"))
+                .toBe("La operacion se realizo correctamente.");
+
+            expect(texto("#resumen-pedido"))
+                .toMatch(/^Pedido confirmado: FL-\d+-0001/);
+
             expect(texto("#contador-carrito")).toBe("0");
+
+            // Cierra el diálogo de éxito.
+            dobleSwal.responder(true);
+            await esperarDialogo();
+
+            expect(texto("#pedido-mensaje"))
+                .toBe("La operacion se realizo correctamente.");
+
+            expect(dobleSwal.llamadas.length).toBe(2);
         });
 
         it("si cancela, el resumen sigue pendiente y no se consume número de pedido", async function () {
             dobleSwal.respuesta = false;
 
             await clicYEsperar(q('[data-action="confirmar-pedido"]'));
+
+            // RC10 - No debe mostrarse el diálogo de éxito al cancelar.
+            expect(dobleSwal.llamadas.length).toBe(1);
+
+            expect(dobleSwal.llamadas.some(
+                opciones => opciones.icon === "success"
+            )).toBeFalse();
 
             expect(q('#resumen-pedido [data-action="confirmar-pedido"]')).not.toBeNull();
             expect(texto("#resumen-pedido")).not.toContain("Pedido confirmado");
@@ -2288,7 +2503,12 @@ describe("Controlador - diálogos de confirmación (SweetAlert2)", function () {
             // Al confirmar después, el pedido recibe el primer número de la secuencia.
             dobleSwal.respuesta = true;
             await clicYEsperar(q('[data-action="confirmar-pedido"]'));
+
             expect(texto("#resumen-pedido")).toMatch(/^Pedido confirmado: FL-\d+-0001/);
+
+            // RC10 - El diálogo de éxito aparece únicamente al confirmar la compra.
+            expect(dobleSwal.llamadas.map(opciones => opciones.icon))
+                .toEqual(["question", "question", "success"]);
         });
 
         it("no pierde datos: el foco inicial queda en Confirmar y usa el estilo principal", function () {
@@ -2313,6 +2533,84 @@ describe("Controlador - diálogos de confirmación (SweetAlert2)", function () {
             expect(dobleSwal.llamadas.length).toBe(0);
             expect(texto("#pedido-mensaje")).toBe("Revisa los datos y genera el resumen antes de confirmar.");
             expect(q("#pedido-mensaje").classList).toContain("text-danger");
+        });
+
+        it("RC10 - conserva la advertencia sin mostrar éxito si falla el guardado del carrito vacío", async function () {
+            const setItemOriginal = win.Storage.prototype.setItem;
+
+            spyOn(
+                win.Storage.prototype, "setItem"
+            ).and.callFake(function (clave, valor) {
+                if (clave === "app:carrito:items") {
+                    throw new win.DOMException(
+                        "Cuota excedida", "QuotaExceededError"
+                    );
+                }
+
+                return setItemOriginal.call(this, clave, valor);
+            });
+
+            await clicYEsperar(q('[data-action="confirmar-pedido"]'));
+
+            expect(texto("#pedido-mensaje")).toBe(
+                "Pedido confirmado, pero no se pudo guardar el carrito vacío. Los productos podrían reaparecer al recargar."
+            );
+
+            expect(dobleSwal.llamadas.length).toBe(1);
+
+            expect(dobleSwal.llamadas.some(
+                opciones => opciones.icon === "success"
+            )).toBeFalse();
+
+            expect(texto("#resumen-pedido"))
+                .toMatch(/^Pedido confirmado: FL-\d+-0001/);
+
+            expect(JSON.parse(
+                win.localStorage.getItem("app:pedidos:historial")
+            ).length).toBe(1);
+
+            expect(texto("#contador-carrito")).toBe("0");
+        });
+        it("RC10 - un fallo del diálogo de éxito no invalida el pedido confirmado", async function () {
+            const falla = new Error("Fallo simulado del diálogo de éxito");
+            const fireOriginal = dobleSwal.fire.bind(dobleSwal);
+
+            dobleSwal.fire = function (opciones) {
+                if (opciones.icon === "success") {
+                    dobleSwal.llamadas.push(opciones);
+                    return Promise.reject(falla);
+                }
+
+                return fireOriginal(opciones);
+            };
+
+            await clicYEsperar(q('[data-action="confirmar-pedido"]'));
+
+            expect(dobleSwal.llamadas.length).toBe(2);
+
+            expect(dobleSwal.llamadas.map(opciones => opciones.icon))
+                .toEqual(["question", "success"]);
+
+            expect(espiaConsoleError).toHaveBeenCalledWith(
+                "No se pudo mostrar el diálogo de éxito.",
+                falla
+            );
+
+            expect(texto("#pedido-mensaje"))
+                .toBe("La operacion se realizo correctamente.");
+
+            expect(texto("#resumen-pedido"))
+                .toMatch(/^Pedido confirmado: FL-\d+-0001/);
+
+            expect(texto("#contador-carrito")).toBe("0");
+
+            expect(JSON.parse(
+                win.localStorage.getItem("app:pedidos:historial")
+            ).length).toBe(1);
+
+            expect(JSON.parse(
+                win.localStorage.getItem("app:pedidos:secuencia")
+            )).toBe(2);
         });
     });
 

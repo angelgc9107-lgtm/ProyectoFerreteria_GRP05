@@ -270,12 +270,25 @@ capturas como rutas y nombres de archivo, no como enlaces directos; las
 capturas se enlazan directamente en este documento. No se modificaron las
 Issues durante esta revisión.
 
-## Pendientes
+## Seguimiento de las correcciones
 
-- Coordinar la discrepancia del Assignee de #213; si se requieren enlaces
-  directos a las capturas en las Issues, acordar su actualización manual.
-- Investigar las variaciones y verificar #212 y #213 sobre `develop` actualizado
-  después de las correcciones acordadas.
-- Solicitar al coordinador confirmar el cierre de #214 con la limitación
-  pendiente de cookies y de verificación definitiva sobre `develop`.
-- Mantener RC03 abierto hasta que el equipo indique su resolución.
+- **Issue #212:** cerrada. Corrección iniciada por @alandox1
+  (Desarrollador JS Asíncrono) y finalizada por @Piastrellini
+  (Desarrollador JS de Librerías Externas).
+  Los resultados se documentan en
+  [TC-14](./test-case-14-lighthouse.md) y
+  [TC-15](./test-case-15-lighthouse.md).
+
+- **Issue #213:** cerrada. Corrección implementada y validada
+  por @angelgc9107-lgtm (Coordinador/DevOps).
+  La resolución y sus evidencias se documentan en
+  [testing-doc.md](./testing-doc.md).
+
+- **Issue #214:** cerrada. Corrección implementada por
+  @Piastrellini (Desarrollador JS de Librerías Externas)
+  mediante la PR #221. Se conservan las evidencias y
+  limitaciones de las verificaciones realizadas.
+
+Las auditorías TC-11, TC-12 y TC-13 se conservan como
+registros históricos del Segundo Parcial. Las verificaciones
+adicionales se documentan en TC-14 y TC-15.

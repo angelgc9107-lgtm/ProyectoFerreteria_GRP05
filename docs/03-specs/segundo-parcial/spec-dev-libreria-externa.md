@@ -303,3 +303,234 @@ En los tres casos un doble clic no repite la acción. Si el CDN no carga, la apl
 - **Desarrollador JS Asíncrono:** el diálogo de «Eliminar» toma el nombre del producto del modelo `Carrito` y lo muestra como texto plano, así que funciona igual con productos que vengan de la API.
 - **Coordinador/DevOps:** carpeta `docs/07-librerias/`, como en su spec del Segundo Parcial. La PR se mergea después de la de Fetch.
 - **Issue asociada:** [#209](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/209).
+
+> **Actualización posterior — RC10 del Segundo Parcial (29/11/2026):** se amplió la integración de SweetAlert2 para incorporar el feedback visual de éxito después de confirmar correctamente un pedido, conservando el mensaje DOM existente. Los cambios, criterios de aceptación, pruebas y evidencias correspondientes se documentan en el apartado «Corrección RC10 del Segundo Parcial». Las secciones BEFORE y AT CLOSE se conservan como registro histórico de la implementación original.
+
+---
+
+# Corrección RC10 del Segundo Parcial — Feedback visual de confirmación
+
+**Fecha:** 29/11/2026.
+
+**Responsable:** Coordinador/DevOps — @angelgc9107-lgtm.
+
+**Issue asociada:** [#236](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/236).
+
+**Rama de trabajo:** `fix/feedback-confirmacion-pedido` → `release/segundo-parcial`.
+
+**Observación docente:** [RC10 — Feedback visual de confirmación](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4732786296).
+
+## 1. Observación del docente
+
+La confirmación exitosa del pedido proporcionaba feedback mediante el mensaje DOM existente, pero no mostraba un diálogo visual de éxito utilizando SweetAlert2.
+
+La corrección solicita acompañar el resultado de la confirmación con un diálogo visual mediante `ServicioDialogos` y `Swal.fire({ icon: "success" })`, conservando el mensaje DOM existente e incorporando la cobertura correspondiente en la suite de pruebas.
+
+## 2. Objetivo de la corrección
+
+Ampliar la integración de SweetAlert2 en el punto de confirmación del pedido, proporcionando feedback visual antes y después de completar correctamente la compra, sin modificar las reglas de negocio ni sustituir los mensajes existentes de la interfaz.
+
+## 3. Alcance de la implementación
+
+| Archivo | Modificación |
+|---|---|
+| `js/services/ServicioDialogos.js` | Incorporación del método asíncrono `mostrarExito()`, configuración del diálogo visual de éxito y manejo de errores de SweetAlert2. |
+| `js/script.js` | Integración del nuevo método en la confirmación exitosa del pedido y adaptación de `ejecutarConConfirmacion()` para esperar acciones asíncronas. |
+| `js/test/library.spec.js` | Incorporación de seis pruebas automatizadas del nuevo método del wrapper. |
+| `js/test/script.spec.js` | Adaptación de cuatro pruebas existentes e incorporación de dos nuevas pruebas de integración. |
+| `docs/07-librerias/libreria-doc.md` | Actualización del contrato, ejemplos de integración, documentación funcional y evidencias visuales. |
+| `js/test/testing-doc.md` | Actualización de la documentación de pruebas, trazabilidad, resultados de regresión y evidencias. |
+| `docs/03-specs/segundo-parcial/spec-dev-libreria-externa.md` | Registro de la corrección RC10, actualización del contrato de integración, criterios de aceptación y evidencias. |
+
+No se modificaron los modelos del dominio, las reglas de negocio, la lógica de persistencia, la versión de SweetAlert2 ni su configuración de carga mediante CDN.
+
+## 4. Actualización del contrato de ServicioDialogos
+
+Se conserva el contrato original del wrapper y se incorpora un nuevo método público para proporcionar feedback visual de éxito.
+
+| Método | Retorno | Responsabilidad |
+|---|---|---|
+| `confirmar(opciones)` | `Promise<boolean>` | Solicitar la confirmación del usuario antes de ejecutar una acción. |
+| `disponible()` | `boolean` | Verificar la disponibilidad de SweetAlert2. |
+| `mostrarExito({ titulo, texto, textoConfirmar })` | `Promise<void>` | Mostrar un diálogo visual de éxito y esperar su cierre, gestionando internamente los errores de la librería. |
+
+### Configuración del diálogo de éxito
+
+| Opción | Configuración |
+|---|---|
+| `icon` | `"success"` |
+| `titleText` | Título recibido como parámetro, interpretado como texto plano. |
+| `text` | Mensaje recibido como parámetro, interpretado como texto plano. |
+| `showConfirmButton` | `true` |
+| `showCancelButton` | `false` |
+| `confirmButtonText` | `"Aceptar"` por defecto; personalizable. |
+| `allowEscapeKey` | `true` |
+| `stopKeydownPropagation` | `true` |
+| `returnFocus` | `true` |
+| `buttonsStyling` | `false` |
+| `customClass` | Reutilización de las clases visuales existentes. |
+| `target` | `"body"` |
+| `showClass` y `hideClass` | Configuración adaptada a `prefers-reduced-motion`. |
+
+Si SweetAlert2 no está disponible o falla durante la ejecución de `Swal.fire()`, el wrapper registra el error en consola sin invalidar el pedido confirmado ni modificar el mensaje DOM.
+
+## 5. Integración con el controlador
+
+La función `ejecutarConConfirmacion()` se adapta para esperar tanto acciones síncronas como asíncronas.
+
+```javascript
+async function ejecutarConConfirmacion(opciones, accion) {
+    if (confirmacionEnCurso) return false;
+    confirmacionEnCurso = true;
+
+    try {
+        if (!(await ServicioDialogos.confirmar(opciones))) return false;
+        await accion();
+        return true;
+    } finally {
+        confirmacionEnCurso = false;
+    }
+}
+```
+
+La incorporación de `await accion()` permite mantener la protección contra confirmaciones duplicadas hasta que finaliza la acción, incluido el cierre del diálogo de éxito cuando corresponde.
+
+La función `confirmarPedido()` se convierte en asíncrona e incorpora el siguiente fragmento después de actualizar el estado de la aplicación y mostrar el mensaje DOM correspondiente:
+
+```javascript
+if (carritoGuardado) {
+    await ServicioDialogos.mostrarExito({
+        titulo: "¡Pedido confirmado!",
+        texto: `Tu pedido ${numero} se realizó correctamente.`
+    });
+}
+```
+
+El controlador continúa actuando como orquestador de los modelos y servicios, gestionando eventos y manipulando el DOM, sin utilizar directamente `Swal.fire()` ni incorporar nuevas reglas de negocio.
+
+## 6. Comportamientos esperados
+
+| Escenario | Comportamiento |
+|---|---|
+| Confirmación exitosa del pedido y guardado correcto del carrito vacío | Se muestra el mensaje DOM existente y el diálogo visual de éxito con el número de pedido. |
+| Cancelación de la confirmación de compra | Se conserva el resumen pendiente y no se muestra el diálogo de éxito. |
+| Confirmación sin resumen pendiente | Se mantiene el mensaje de error correspondiente a RC24, sin abrir el diálogo. |
+| Error de persistencia durante la confirmación | Se conserva el tratamiento de errores existente y no se muestra el diálogo de éxito. |
+| Pedido confirmado con error al guardar el carrito vacío | Se conserva la advertencia DOM sin mostrar el diálogo de éxito. |
+| SweetAlert2 no disponible | Se conserva el funcionamiento de la aplicación y se registra el error correspondiente. |
+| Error durante la ejecución del diálogo de éxito | Se conserva el pedido confirmado, su numeración y el mensaje DOM. |
+| Confirmación repetida | Se evita generar pedidos duplicados o consumir números adicionales. |
+
+## 7. Matriz de regresión de los cuatro flujos
+
+| Flujo | Comportamiento verificado | Resultado |
+|---|---|---|
+| Flujo 1 — Búsqueda y filtrado | Búsqueda, categorías, filtros, ordenamiento y recuperación de resultados. | PASS |
+| Flujo 2 — Carrito | Incorporación, modificación, eliminación y persistencia de productos. | PASS |
+| Flujo 3 — Pago y cuotas | Métodos de pago, cuotas, recargos y conservación de las condiciones de pago. | PASS |
+| Flujo 4 — Resumen y confirmación | Validación, resumen, confirmación, numeración, cancelación, feedback visual de éxito y manejo de errores. | PASS |
+| Requisitos transversales | Protección contra acciones duplicadas, manejo de errores y conservación de las responsabilidades del controlador. | PASS |
+
+Los resultados funcionales corresponden a la ejecución completa de Jasmine posterior a la implementación de RC10.
+
+## 8. Pruebas automatizadas
+
+### `library.spec.js`
+
+Se incorporaron seis pruebas para verificar:
+
+- Configuración del diálogo visual de éxito mediante textos planos.
+- Personalización del botón de aceptación.
+- Espera asíncrona hasta el cierre del diálogo.
+- Respeto de la preferencia de movimiento reducido.
+- Manejo de la ausencia de SweetAlert2.
+- Manejo del rechazo de `Swal.fire()`.
+
+### `script.spec.js`
+
+Se adaptaron cuatro pruebas existentes para verificar:
+
+- Protección contra confirmaciones duplicadas y conservación de la numeración.
+- Visualización de las condiciones antes de confirmar y del diálogo de éxito después de completar la operación.
+- Ausencia del diálogo de éxito cuando el usuario cancela la confirmación.
+- Ausencia del diálogo de éxito ante errores de persistencia y visualización después de un reintento exitoso.
+
+Se incorporaron dos nuevas pruebas para verificar:
+
+- Conservación de la advertencia DOM cuando falla el guardado del carrito vacío.
+- Conservación del pedido confirmado cuando falla la ejecución del diálogo de éxito.
+
+### Resultado de la regresión completa
+
+| Indicador | Antes de RC10 | Después de RC10 |
+|---|---:|---:|
+| `library.spec.js` | 9 | 15 |
+| `script.spec.js` | 144 | 146 |
+| Total de specs | 525 | 533 |
+| Failures | 0 | 0 |
+
+La distribución por archivo se reconstruyó a partir de los resultados anteriores y las pruebas incorporadas durante la corrección.
+
+**Resultado final:** 533 specs, 0 failures.
+
+**Herramienta:** Jasmine 5.10.0.
+
+**Fecha de ejecución:** 29/11/2026.
+
+La documentación detallada de las pruebas y sus resultados se encuentra en [`js/test/testing-doc.md`](../../../js/test/testing-doc.md).
+
+No se realizó una nueva medición de cobertura V8 ni una nueva auditoría Lighthouse durante RC10.
+
+## 9. Evidencias funcionales
+
+### Diálogo visual de éxito
+
+![RC10 - Diálogo visual de éxito](../../07-librerias/screenshots/06-rc10-dialogo-exito.png)
+
+*Visualización del diálogo de éxito con el número de pedido generado y el botón de aceptación.*
+
+### Conservación del mensaje DOM
+
+![RC10 - Pedido confirmado después del diálogo](../../07-librerias/screenshots/07-rc10-pedido-confirmado.png)
+
+*Conservación del mensaje DOM existente y del resumen del pedido después de cerrar el diálogo de éxito.*
+
+### Resolución móvil
+
+![RC10 - Diálogo visual de éxito en resolución móvil](../../07-librerias/screenshots/08-rc10-dialogo-exito-movil.png)
+
+*Evidencia visual complementaria del funcionamiento del diálogo en resolución móvil.*
+
+### Regresión automatizada
+
+![RC10 - Regresión completa de Jasmine](../../../js/test/capturas/captura-rc10-runner-completo.png)
+
+*Resultado de la ejecución completa: 533 specs, 0 failures.*
+
+## 10. Criterios de aceptación de RC10
+
+- [x] Incorporar un diálogo visual de éxito mediante `Swal.fire()` con `icon: "success"`.
+- [x] Encapsular la configuración del diálogo en `ServicioDialogos`.
+- [x] Mantener el mensaje DOM de confirmación existente.
+- [x] Mostrar el número de pedido generado en el diálogo de éxito.
+- [x] Mantener la separación de responsabilidades entre el controlador, los servicios y los modelos.
+- [x] Evitar confirmaciones duplicadas durante el flujo asíncrono.
+- [x] No mostrar el diálogo de éxito cuando el usuario cancela la confirmación.
+- [x] Mantener el tratamiento de errores de persistencia existente.
+- [x] Gestionar los errores de SweetAlert2 sin invalidar el pedido confirmado.
+- [x] Incorporar las pruebas correspondientes en `library.spec.js` y `script.spec.js`.
+- [x] Ejecutar la regresión completa de Jasmine con 0 failures.
+- [x] Incorporar evidencias funcionales y automatizadas.
+- [x] Crear la [Issue #236](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/236) correspondiente a RC10.
+- [ ] Publicar la PR de corrección hacia `release/segundo-parcial`.
+- [ ] Registrar la PR correspondiente en `changelog.md`.
+
+## 11. Trazabilidad y documentación relacionada
+
+- **Observación docente:** [RC10 — PR #227](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/pull/227#discussion_r4732786296).
+- **Issue de seguimiento:** [#236 — Feedback visual de confirmación exitosa del pedido](https://github.com/angelgc9107-lgtm/ProyectoFerreteria_GRP05/issues/236).
+- **PR de corrección:** pendiente de publicación.
+- **Estado de la corrección:** implementación realizada y validada mediante pruebas automatizadas y funcionales. Pendiente de integración.
+- [Documentación de SweetAlert2](../../07-librerias/libreria-doc.md).
+- [Documentación de Testing - Suite Jasmine](../../../js/test/testing-doc.md).
+- [Spec del Coordinador/DevOps](./spec-coord-devops-segundo-parcial.md).

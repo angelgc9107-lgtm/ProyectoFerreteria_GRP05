@@ -2,7 +2,6 @@
 
 import { Catalogo } from "../models/Catalogo.js";
 import { FachadaStorage } from "../services/FachadaStorage.js";
-import { productosIniciales } from "../data/productosIniciales.js";
 import {
     filtrarValidos,
     construirProductos,
@@ -56,12 +55,12 @@ export class ErrorApi extends Error {
 
 /**
  * @typedef {Object} ResultadoCarga
- * @property {Catalogo} catalogo Catálogo listo para usar.
- * @property {"red"|"cache"|"local"} origen De dónde salieron los datos.
+ * @property {Catalogo|null} catalogo Catálogo listo para usar o null si no esta disponible.
+ * @property {"red"|"cache"|"ninguno"} origen De dónde salieron los datos.
  * @property {Array<{indice: number, motivo: string}>} descartados Registros inválidos descartados.
  * @property {{total: number, porCategoria: Object<string, number>, precioMinimo: number|null, precioMaximo: number|null}} resumen
  *           Resumen del catálogo.
- * @property {ErrorApi|null} error Error que obligó a usar un respaldo (null si `origen` es "red").
+ * @property {ErrorApi|null} error Error de carga (null si `origen` es "red").
  */
 
 /** @param {number} ms Milisegundos. @returns {Promise<void>} */
@@ -199,11 +198,11 @@ function leerCache() {
 }
 
 /**
- * Arma el resultado de un catálogo ya construido.
- * @param {Catalogo} catalogo Catálogo listo.
- * @param {"red"|"cache"|"local"} origen Fuente de los datos.
+ * Arma el resultado de la carga del catálogo.
+ * @param {Catalogo|null} catalogo Catálogo listo o no disponible.
+ * @param {"red"|"cache"|"ninguno"} origen Fuente de los datos.
  * @param {Array<{indice: number, motivo: string}>} descartados Registros descartados.
- * @param {ErrorApi|null} error Error que motivó el respaldo.
+ * @param {ErrorApi|null} error Error de carga.
  * @returns {ResultadoCarga} Resultado de la carga.
  */
 function armarResultado(catalogo, origen, descartados, error) {
@@ -211,17 +210,19 @@ function armarResultado(catalogo, origen, descartados, error) {
         catalogo,
         origen,
         descartados,
-        resumen: resumirCatalogo(catalogo.obtenerProductos()),
+        resumen: resumirCatalogo(catalogo ? catalogo.obtenerProductos() : []
+        ),
         error
     };
 }
 
 /**
- * Carga el catálogo: red → caché → catálogo local. Nunca rechaza: siempre
- * devuelve un catálogo usable. Si la red funciona, guarda la caché con los
- * registros válidos; si falla, informa el error en `resultado.error`.
+ * Carga el catálogo desde la red y utiliza la caché como respaldo.
+ * Si la red funciona, guarda la caché con los registros válidos.
+ * Si falla y no existe una caché válida, devuelve un resultado
+ * sin catálogo disponible e informa el error de carga.
  * @param {OpcionesApi} [opciones] Opciones (todas opcionales).
- * @returns {Promise<ResultadoCarga>} Catálogo y datos de su origen.
+ * @returns {Promise<ResultadoCarga>} Resultado de la carga y su origen.
  */
 export async function cargarCatalogo(opciones = {}) {
     let error;
@@ -251,11 +252,12 @@ export async function cargarCatalogo(opciones = {}) {
             : new ErrorApi("formato", `Error inesperado al procesar el catálogo: ${causa?.message}`, { causa });
     }
 
-    console.error("[apiService] No se pudo cargar el catálogo remoto; se usa un respaldo.", error);
+    console.error("[apiService] No se pudo cargar el catálogo remoto.", error);
 
     const enCache = leerCache();
-    if (enCache) return armarResultado(enCache, "cache", [], error);
+    if (enCache) {
+        return armarResultado(enCache, "cache", [], error);
+    }
 
-    const { validos } = filtrarValidos(productosIniciales);
-    return armarResultado(new Catalogo(construirProductos(validos)), "local", [], error);
+    return armarResultado(null, "ninguno", [], error);
 }
